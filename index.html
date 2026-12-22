@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="theme-color" content="#1e1e1e">
+  <title>Mi Lector PDF</title>
+  <link rel="manifest" href="manifest.json">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #121212;
+      color: #f0f0f0;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    header, footer {
+      background: #1e1e1e;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border-color: #2f2f2f;
+      z-index: 10;
+    }
+    header { border-bottom: 1px solid #2f2f2f; }
+    footer { border-top: 1px solid #2f2f2f; }
+    .grupo { display: flex; align-items: center; gap: 6px; }
+    button, label.btn {
+      background: #2c2c2c;
+      color: #fff;
+      border: 1px solid #3f3f3f;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+    button:active, label.btn:active { background: #3e3e3e; }
+    button.sync { background: #2563eb; border-color: #3b82f6; font-weight: 600; }
+    button.sync:disabled { opacity: 0.5; }
+    #doc-title {
+      font-size: 13px;
+      color: #aaa;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 120px;
+    }
+    #viewer {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 10px 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+    canvas {
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+      background: #fff;
+      transition: filter 0.2s;
+    }
+    canvas.sepia { filter: sepia(0.35) contrast(0.95); }
+    canvas.dark { filter: invert(0.9) hue-rotate(180deg); }
+    #empty-state {
+      text-align: center;
+      margin: auto;
+      padding: 24px;
+      color: #aaa;
+      line-height: 1.6;
+    }
+    #page-input {
+      width: 58px;
+      text-align: center;
+      background: #121212;
+      color: #fff;
+      border: 1px solid #3f3f3f;
+      border-radius: 6px;
+      padding: 6px 4px;
+      font-size: 14px;
+    }
+    #toast {
+      position: fixed;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(30, 30, 30, 0.95);
+      border: 1px solid #3b82f6;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 30;
+    }
+    #toast.show { opacity: 1; }
+    dialog {
+      margin: auto;
+      background: #1e1e1e;
+      color: #fff;
+      border: 1px solid #3f3f3f;
+      border-radius: 12px;
+      padding: 18px;
+      width: min(92vw, 400px);
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+    dialog input {
+      width: 100%;
+      margin: 6px 0 14px;
+      padding: 9px;
+      background: #121212;
+      color: #fff;
+      border: 1px solid #3f3f3f;
+      border-radius: 8px;
+    }
+    dialog h3 { margin-bottom: 12px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="grupo">
+      <label class="btn" title="Abrir PDF">
+        Abrir PDF
+        <input type="file" id="file-input" accept="application/pdf" hidden>
+      </label>
+      <span id="doc-title">Sin PDF</span>
+    </div>
+    <div class="grupo">
+      <button id="zoom-out" title="Alejar">−</button>
+      <button id="zoom-in" title="Acercar">+</button>
+      <button id="theme-btn" title="Cambiar tema">Tema</button>
+      <button id="config-btn" title="Configurar sincronización">⚙</button>
+    </div>
+  </header>
+
+  <main id="viewer">
+    <div id="empty-state">
+      Pulsa <strong>Abrir PDF</strong> para cargar tu documentación.<br>
+      Se guardará en la memoria local de este dispositivo para leer sin internet.
+    </div>
+    <canvas id="pdf-canvas" hidden></canvas>
+  </main>
+
+  <footer>
+    <button id="prev-btn">◀ Anterior</button>
+    <div class="grupo">
+      <input type="number" id="page-input" min="1" value="1">
+      <span id="page-total">/ 0</span>
+    </div>
+    <button id="next-btn">Siguiente ▶</button>
+    <button id="sync-btn" class="sync">Sincronizar</button>
+  </footer>
+
+  <div id="toast"></div>
+
+  <dialog id="config-modal">
+    <h3>Conexión Google Apps Script</h3>
+    <label for="url-input">URL de la aplicación web (/exec):</label>
+    <input type="url" id="url-input" placeholder="https://script.google.com/macros/s/.../exec">
+    <label for="pin-input">PIN secreto:</label>
+    <input type="password" id="pin-input" placeholder="Tu PIN">
+    <div class="modal-actions">
+      <button id="close-config">Cancelar</button>
+      <button id="save-config" class="sync">Guardar</button>
+    </div>
+  </dialog>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const canvas = document.getElementById('pdf-canvas');
+    const ctx = canvas.getContext('2d');
+    const viewer = document.getElementById('viewer');
+    const emptyState = document.getElementById('empty-state');
+    const pageInput = document.getElementById('page-input');
+    const pageTotal = document.getElementById('page-total');
+    const docTitle = document.getElementById('doc-title');
+    const syncBtn = document.getElementById('sync-btn');
+    const toast = document.getElementById('toast');
+    const modal = document.getElementById('config-modal');
+
+    let pdfDoc = null;
+    let docName = '';
+    let currentPage = 1;
+    let zoomFactor = 1.0;
+    let isRendering = false;
+    let pendingPage = null;
+
+    const temas = ['', 'sepia', 'dark'];
+    let temaIdx = Number(localStorage.getItem('lector_tema') || 0);
+    canvas.className = temas[temaIdx];
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(showToast.t);
+      showToast.t = setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    // --- IndexedDB para guardar el PDF en local ---
+    function abrirDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open('MiLectorPDF_DB', 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('archivos');
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function guardarPDFLocal(nombre, blob) {
+      const db = await abrirDB();
+      const tx = db.transaction('archivos', 'readwrite');
+      tx.objectStore('archivos').put({ nombre, blob }, 'ultimo_pdf');
+    }
+
+    async function leerPDFLocal() {
+      const db = await abrirDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction('archivos', 'readonly');
+        const req = tx.objectStore('archivos').get('ultimo_pdf');
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    // --- Progreso local ---
+    function getProgresoLocal(nombre) {
+      const raw = localStorage.getItem('prog_' + nombre);
+      return raw ? JSON.parse(raw) : { pagina: 1, updatedAt: 0 };
+    }
+
+    function setProgresoLocal(nombre, pagina, updatedAt = Date.now()) {
+      localStorage.setItem('prog_' + nombre, JSON.stringify({ pagina, updatedAt }));
+    }
+
+    // --- Renderizado nítido ---
+    async function renderPage(num) {
+      if (!pdfDoc) return;
+      if (isRendering) {
+        pendingPage = num;
+        return;
+      }
+      isRendering = true;
+      currentPage = num;
+      pageInput.value = num;
+
+      const page = await pdfDoc.getPage(num);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const unscaled = page.getViewport({ scale: 1 });
+      const anchoDisponible = Math.max(viewer.clientWidth - 16, 280);
+      const scale = (anchoDisponible / unscaled.width) * zoomFactor;
+      const viewport = page.getViewport({ scale });
+
+      canvas.width = Math.floor(viewport.width * dpr);
+      canvas.height = Math.floor(viewport.height * dpr);
+      canvas.style.width = Math.floor(viewport.width) + 'px';
+      canvas.style.height = Math.floor(viewport.height) + 'px';
+
+      const transform = dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null;
+      await page.render({ canvasContext: ctx, viewport, transform }).promise;
+
+      viewer.scrollTop = 0;
+      isRendering = false;
+      if (pendingPage !== null) {
+        const next = pendingPage;
+        pendingPage = null;
+        renderPage(next);
+      }
+    }
+
+    function irAPagina(num, guardarMarcaTiempo = true) {
+      if (!pdfDoc) return;
+      const destino = Math.max(1, Math.min(pdfDoc.numPages, Number(num) || 1));
+      if (guardarMarcaTiempo) setProgresoLocal(docName, destino);
+      renderPage(destino);
+    }
+
+    async function cargarPDF(nombre, blob) {
+      showToast('Cargando PDF...');
+      const buffer = await blob.arrayBuffer();
+      pdfDoc = await pdfjsLib.getDocument({ data: buffer }).promise;
+      docName = nombre;
+      docTitle.textContent = nombre;
+      pageTotal.textContent = '/ ' + pdfDoc.numPages;
+      pageInput.max = pdfDoc.numPages;
+      emptyState.hidden = true;
+      canvas.hidden = false;
+
+      const guardado = getProgresoLocal(nombre);
+      irAPagina(guardado.pagina, false);
+      showToast(`Listo (${pdfDoc.numPages} págs.)`);
+    }
+
+    // --- Sincronización estilo Anki ---
+    async function sincronizar() {
+      const url = localStorage.getItem('sync_url');
+      const pin = localStorage.getItem('sync_pin');
+      if (!url || !pin) {
+        abrirConfig();
+        showToast('Configura primero tu URL y tu PIN');
+        return;
+      }
+      if (!pdfDoc) {
+        showToast('Abre un PDF antes de sincronizar');
+        return;
+      }
+
+      syncBtn.disabled = true;
+      syncBtn.textContent = '...';
+      try {
+        const getUrl = `${url}?pin=${encodeURIComponent(pin)}&doc=${encodeURIComponent(docName)}`;
+        const resGet = await fetch(getUrl);
+        const remoto = await resGet.json();
+        if (!remoto.ok) throw new Error(remoto.error || 'Error al leer la nube');
+
+        const local = getProgresoLocal(docName);
+
+        if (remoto.encontrado && remoto.updatedAt > local.updatedAt && remoto.pagina !== currentPage) {
+          setProgresoLocal(docName, remoto.pagina, remoto.updatedAt);
+          irAPagina(remoto.pagina, false);
+          showToast(`Actualizado desde la nube → Pág. ${remoto.pagina}`);
+        } else if (!remoto.encontrado || local.updatedAt > remoto.updatedAt || remoto.pagina !== currentPage) {
+          const ahora = local.updatedAt || Date.now();
+          setProgresoLocal(docName, currentPage, ahora);
+          const resPost = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ pin, doc: docName, pagina: currentPage, updatedAt: ahora })
+          });
+          const postData = await resPost.json();
+          if (!postData.ok) throw new Error(postData.error || 'Error al guardar');
+          showToast(`Guardado en la nube (Pág. ${currentPage})`);
+        } else {
+          showToast(`Ya estás al día (Pág. ${currentPage})`);
+        }
+      } catch (err) {
+        showToast('Error al sincronizar: ' + err.message);
+      } finally {
+        syncBtn.disabled = false;
+        syncBtn.textContent = 'Sincronizar';
+      }
+    }
+
+    // --- Eventos ---
+    document.getElementById('file-input').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      await guardarPDFLocal(file.name, file);
+      await cargarPDF(file.name, file);
+    });
+
+    document.getElementById('prev-btn').addEventListener('click', () => irAPagina(currentPage - 1));
+    document.getElementById('next-btn').addEventListener('click', () => irAPagina(currentPage + 1));
+    pageInput.addEventListener('change', () => irAPagina(pageInput.value));
+
+    document.getElementById('zoom-in').addEventListener('click', () => {
+      zoomFactor = Math.min(3, zoomFactor + 0.2);
+      renderPage(currentPage);
+    });
+    document.getElementById('zoom-out').addEventListener('click', () => {
+      zoomFactor = Math.max(0.6, zoomFactor - 0.2);
+      renderPage(currentPage);
+    });
+
+    document.getElementById('theme-btn').addEventListener('click', () => {
+      temaIdx = (temaIdx + 1) % temas.length;
+      localStorage.setItem('lector_tema', temaIdx);
+      canvas.className = temas[temaIdx];
+      showToast('Tema: ' + (temas[temaIdx] || 'claro'));
+    });
+
+    syncBtn.addEventListener('click', sincronizar);
+
+    function abrirConfig() {
+      document.getElementById('url-input').value = localStorage.getItem('sync_url') || '';
+      document.getElementById('pin-input').value = localStorage.getItem('sync_pin') || '';
+      modal.showModal();
+    }
+    document.getElementById('config-btn').addEventListener('click', abrirConfig);
+    document.getElementById('close-config').addEventListener('click', () => modal.close());
+    document.getElementById('save-config').addEventListener('click', () => {
+      localStorage.setItem('sync_url', document.getElementById('url-input').value.trim());
+      localStorage.setItem('sync_pin', document.getElementById('pin-input').value.trim());
+      modal.close();
+      showToast('Configuración guardada');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight') irAPagina(currentPage + 1);
+      if (e.key === 'ArrowLeft') irAPagina(currentPage - 1);
+    });
+
+    // Cargar automáticamente el último PDF guardado al abrir la app
+    leerPDFLocal().then((guardado) => {
+      if (guardado) cargarPDF(guardado.nombre, guardado.blob);
+    });
+  </script>
+</body>
+</html>
