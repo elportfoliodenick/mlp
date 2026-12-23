@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <meta name="theme-color" content="#1e1e1e">
+  <meta name="theme-color" content="#1a1a1a">
   <title>Mi Lector PDF</title>
   <link rel="manifest" href="manifest.json">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -13,84 +13,258 @@
       font-family: system-ui, -apple-system, sans-serif;
       background: #121212;
       color: #f0f0f0;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      height: 100dvh;
-      overflow: hidden;
     }
-    header, footer {
-      background: #1e1e1e;
+
+    #ui-shell { display: contents; }
+
+    /* --- Barras flotantes en móvil --- */
+    #top-bar, #bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      background: rgba(26, 26, 26, 0.95);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       padding: 8px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      border-color: #2f2f2f;
-      z-index: 10;
+      z-index: 25;
+      transition: transform 0.24s ease, opacity 0.24s ease;
     }
-    header { border-bottom: 1px solid #2f2f2f; }
-    footer { border-top: 1px solid #2f2f2f; }
-    .grupo { display: flex; align-items: center; gap: 6px; }
-    button, label.btn {
-      background: #2c2c2c;
-      color: #fff;
-      border: 1px solid #3f3f3f;
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 14px;
+
+    #top-bar {
+      top: 0;
+      height: 50px;
+      border-bottom: 1px solid #2f2f2f;
+    }
+
+    #bottom-bar {
+      bottom: 0;
+      border-top: 1px solid #2f2f2f;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+
+    /* Barra de pestañas */
+    #workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100dvh;
+    }
+
+    #tab-bar {
+      position: fixed;
+      top: 50px;
+      left: 0;
+      right: 0;
+      height: 38px;
+      background: rgba(20, 20, 20, 0.95);
+      border-bottom: 1px solid #2b2b2b;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      z-index: 24;
+      transition: transform 0.24s ease, opacity 0.24s ease;
+    }
+    #tab-bar::-webkit-scrollbar { display: none; }
+    #tab-bar.empty { display: none; }
+
+    .tab-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #242424;
+      color: #bdbdbd;
+      border: 1px solid #333;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 12px;
       cursor: pointer;
+      flex-shrink: 0;
+      max-width: 190px;
       user-select: none;
     }
-    button:active, label.btn:active { background: #3e3e3e; }
-    button.sync { background: #2563eb; border-color: #3b82f6; font-weight: 600; }
-    button.sync:disabled { opacity: 0.5; }
-    #doc-title {
-      font-size: 13px;
-      color: #aaa;
+    .tab-item.active {
+      background: #333333;
+      color: #ffffff;
+      border-color: #3b82f6;
+    }
+    .tab-name {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 120px;
     }
-    #viewer {
-      flex: 1;
-      overflow: auto;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 10px 6px;
-      -webkit-overflow-scrolling: touch;
+    .tab-page {
+      font-size: 11px;
+      color: #8ab4f8;
+      flex-shrink: 0;
     }
-    canvas {
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
-      background: #fff;
-      transition: filter 0.2s;
+    .tab-close {
+      background: none;
+      border: none;
+      color: #999;
+      padding: 0 3px;
+      font-size: 14px;
+      line-height: 1;
+      border-radius: 4px;
     }
-    canvas.sepia { filter: sepia(0.35) contrast(0.95); }
-    canvas.dark { filter: invert(0.9) hue-rotate(180deg); }
-    #empty-state {
+    .tab-close:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
+
+    .tab-add {
+      background: #242424;
+      color: #ddd;
+      border: 1px dashed #444;
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Auto-ocultar interfaz en móvil */
+    body.ui-hidden #top-bar,
+    body.ui-hidden #tab-bar {
+      transform: translateY(-160%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    body.ui-hidden #bottom-bar {
+      transform: translateY(120%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .grupo { display: flex; align-items: center; gap: 6px; }
+    .page-box { display: flex; align-items: center; gap: 5px; }
+
+    button, label.btn {
+      background: #2a2a2a;
+      color: #fff;
+      border: 1px solid #3d3d3d;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 14px;
+      cursor: pointer;
+      user-select: none;
       text-align: center;
-      margin: auto;
-      padding: 24px;
-      color: #aaa;
-      line-height: 1.6;
+      line-height: 1.2;
     }
+    button:hover, label.btn:hover { background: #353535; }
+    button:active, label.btn:active { background: #444; }
+    button.sync {
+      background: #2563eb;
+      border-color: #3b82f6;
+      font-weight: 600;
+    }
+    button.sync:hover { background: #1d4ed8; }
+    button.sync:disabled { opacity: 0.5; cursor: wait; }
+    button.danger {
+      background: #3a1d1d;
+      border-color: #7f1d1d;
+      color: #fca5a5;
+    }
+    button.danger:hover { background: #522323; }
+
+    #doc-title {
+      font-size: 13px;
+      color: #a3a3a3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 110px;
+    }
+
     #page-input {
-      width: 58px;
+      width: 54px;
       text-align: center;
       background: #121212;
       color: #fff;
-      border: 1px solid #3f3f3f;
+      border: 1px solid #3d3d3d;
       border-radius: 6px;
       padding: 6px 4px;
       font-size: 14px;
     }
+
+    #page-total {
+      font-size: 13px;
+      color: #a3a3a3;
+      white-space: nowrap;
+    }
+
+    /* --- Visor con scroll vertical continuo --- */
+    #viewer {
+      flex: 1;
+      width: 100%;
+      overflow: auto;
+      padding: 96px 6px 76px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #pages-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      min-height: 100%;
+    }
+
+    .page-slot {
+      position: relative;
+      background: #1d1d1d;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .page-slot::before {
+      content: attr(data-label);
+      position: absolute;
+      color: #555;
+      font-size: 13px;
+      pointer-events: none;
+    }
+
+    .page-slot canvas {
+      display: block;
+      background: #fff;
+      position: relative;
+      z-index: 1;
+      transition: filter 0.2s;
+    }
+
+    #pages-container.sepia canvas { filter: sepia(0.35) contrast(0.95); }
+    #pages-container.dark canvas { filter: invert(0.9) hue-rotate(180deg); }
+
+    #empty-state {
+      text-align: center;
+      margin: 18vh auto 0;
+      padding: 24px;
+      color: #aaa;
+      line-height: 1.65;
+      max-width: 360px;
+    }
+
     #toast {
       position: fixed;
-      top: 58px;
+      top: 96px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(30, 30, 30, 0.95);
+      background: rgba(24, 24, 24, 0.96);
       border: 1px solid #3b82f6;
       color: #fff;
       padding: 8px 14px;
@@ -98,10 +272,17 @@
       font-size: 13px;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s;
-      z-index: 30;
+      transition: opacity 0.25s, top 0.25s;
+      z-index: 40;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     #toast.show { opacity: 1; }
+    body.ui-hidden #toast { top: 14px; }
+
+    /* Modal de acceso */
     dialog {
       margin: auto;
       background: #1e1e1e;
@@ -109,72 +290,197 @@
       border: 1px solid #3f3f3f;
       border-radius: 12px;
       padding: 18px;
-      width: min(92vw, 400px);
+      width: min(92vw, 390px);
     }
-    dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
-    dialog input {
+    dialog::backdrop { background: rgba(0, 0, 0, 0.74); }
+    dialog h3 { margin-bottom: 12px; font-size: 17px; }
+    dialog label.field-label { display: block; font-size: 13px; color: #ccc; }
+    dialog input[type="text"],
+    dialog input[type="password"] {
       width: 100%;
       margin: 6px 0 14px;
-      padding: 9px;
+      padding: 9px 10px;
       background: #121212;
       color: #fff;
       border: 1px solid #3f3f3f;
       border-radius: 8px;
+      font-size: 14px;
     }
-    dialog h3 { margin-bottom: 12px; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .guest-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #ccc;
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .modal-right { display: flex; gap: 8px; }
+
+    /* =======================================================
+       MODO PC: Barra lateral única a la izquierda + pestañas arriba
+       ======================================================= */
+    @media (min-width: 768px) and (min-height: 500px) {
+      body { flex-direction: row; }
+
+      #ui-shell {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: stretch;
+        gap: 14px;
+        width: 98px;
+        height: 100dvh;
+        padding: 12px 8px;
+        background: #1a1a1a;
+        border-right: 1px solid #2d2d2d;
+        flex-shrink: 0;
+        z-index: 25;
+      }
+
+      #top-bar, #bottom-bar { display: contents; }
+
+      .grupo-archivo {
+        order: 1;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+      }
+
+      #doc-title {
+        max-width: 100%;
+        text-align: center;
+        font-size: 11px;
+      }
+
+      .grupo-nav {
+        order: 2;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 12px 0;
+        border-top: 1px solid #2b2b2b;
+        border-bottom: 1px solid #2b2b2b;
+      }
+
+      .page-box { flex-direction: column; gap: 4px; }
+      #page-input { width: 100%; }
+
+      .grupo-tools {
+        order: 3;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      #theme-btn, #config-btn { grid-column: 1 / -1; }
+
+      #sync-btn {
+        order: 4;
+        width: 100%;
+        padding: 10px 4px;
+        font-size: 13px;
+      }
+
+      #tab-bar {
+        position: static;
+        transform: none !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        flex-shrink: 0;
+      }
+
+      #viewer {
+        flex: 1;
+        padding: 16px 20px 32px;
+      }
+
+      #toast {
+        top: 52px;
+        left: calc(50% + 49px);
+      }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="grupo">
-      <label class="btn" title="Abrir PDF">
-        Abrir PDF
-        <input type="file" id="file-input" accept="application/pdf" hidden>
-      </label>
-      <span id="doc-title">Sin PDF</span>
-    </div>
-    <div class="grupo">
-      <button id="zoom-out" title="Alejar">−</button>
-      <button id="zoom-in" title="Acercar">+</button>
-      <button id="theme-btn" title="Cambiar tema">Tema</button>
-      <button id="config-btn" title="Configurar sincronización">⚙</button>
-    </div>
-  </header>
+  <aside id="ui-shell">
+    <header id="top-bar">
+      <div class="grupo grupo-archivo">
+        <label class="btn" title="Abrir uno o varios archivos PDF">
+          + PDF
+          <input type="file" id="file-input" accept="application/pdf" multiple hidden>
+        </label>
+        <span id="doc-title" title="Sin PDF">Sin PDF</span>
+      </div>
 
-  <main id="viewer">
-    <div id="empty-state">
-      Pulsa <strong>Abrir PDF</strong> para cargar tu documentación.<br>
-      Se guardará en la memoria local de este dispositivo para leer sin internet.
-    </div>
-    <canvas id="pdf-canvas" hidden></canvas>
-  </main>
+      <div class="grupo grupo-tools">
+        <button id="zoom-out" title="Alejar">−</button>
+        <button id="zoom-in" title="Acercar">+</button>
+        <button id="theme-btn" title="Cambiar tema (Claro / Sepia / Oscuro)">Tema</button>
+        <button id="config-btn" title="Clave de sincronización">⚙</button>
+      </div>
+    </header>
 
-  <footer>
-    <button id="prev-btn">◀ Anterior</button>
-    <div class="grupo">
-      <input type="number" id="page-input" min="1" value="1">
-      <span id="page-total">/ 0</span>
-    </div>
-    <button id="next-btn">Siguiente ▶</button>
-    <button id="sync-btn" class="sync">Sincronizar</button>
-  </footer>
+    <footer id="bottom-bar">
+      <div class="grupo grupo-nav">
+        <button id="prev-btn" title="Ir a la página anterior">▲</button>
+        <div class="page-box">
+          <input type="number" id="page-input" min="1" value="1" aria-label="Número de página">
+          <span id="page-total">/ 0</span>
+        </div>
+        <button id="next-btn" title="Ir a la página siguiente">▼</button>
+      </div>
+
+      <button id="sync-btn" class="sync" title="Sincronizar progreso de la pestaña actual">Sincronizar</button>
+    </footer>
+  </aside>
+
+  <div id="workspace">
+    <nav id="tab-bar" class="empty" aria-label="Pestañas de PDF"></nav>
+    <main id="viewer">
+      <div id="empty-state">
+        Pulsa <strong>+ PDF</strong> para abrir uno o varios documentos.<br>
+        Puedes hacer scroll continuo hacia abajo y cambiar entre pestañas arriba.
+      </div>
+      <div id="pages-container" hidden></div>
+    </main>
+  </div>
 
   <div id="toast"></div>
 
   <dialog id="config-modal">
-    <h3>Conexión Google Apps Script</h3>
-    <label for="url-input">URL de la aplicación web (/exec):</label>
-    <input type="url" id="url-input" placeholder="https://script.google.com/macros/s/.../exec">
-    <label for="pin-input">PIN secreto:</label>
-    <input type="password" id="pin-input" placeholder="Tu PIN">
+    <h3>Acceso a tu nube</h3>
+    <label class="field-label" for="code-input">Nombre en clave:</label>
+    <input type="text" id="code-input" placeholder="TFG" autocomplete="off">
+    <label class="field-label" for="pin-input">Contraseña:</label>
+    <input type="password" id="pin-input" placeholder="Tu contraseña">
+    <label class="guest-row">
+      <input type="checkbox" id="guest-check">
+      Modo invitado (no recordar clave ni PDFs en este PC)
+    </label>
     <div class="modal-actions">
-      <button id="close-config">Cancelar</button>
-      <button id="save-config" class="sync">Guardar</button>
+      <button id="wipe-btn" class="danger" title="Borrar clave y PDFs de este navegador">Limpiar PC</button>
+      <div class="modal-right">
+        <button id="close-config">Cancelar</button>
+        <button id="save-config" class="sync">Guardar</button>
+      </div>
     </div>
   </dialog>
 
   <script>
+    // =========================================================
+    // NOMBRES EN CLAVE -> TU SERVIDOR DE GOOGLE APPS SCRIPT
+    // =========================================================
+    const SERVIDORES = {
+      'TFG': 'https://script.google.com/macros/s/AKfycbxdOBajtoNez4T42-LwyPuwB1MS7tf81Tez6BJwe98qgZZjOqFoMhIKqNNLu2bOK1fg8w/exec'
+    };
+
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
@@ -182,27 +488,80 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
-    const canvas = document.getElementById('pdf-canvas');
-    const ctx = canvas.getContext('2d');
+    const pcMQ = window.matchMedia('(min-width: 768px) and (min-height: 500px)');
+    const isMobileLayout = () => !pcMQ.matches;
+
     const viewer = document.getElementById('viewer');
+    const pagesContainer = document.getElementById('pages-container');
     const emptyState = document.getElementById('empty-state');
+    const tabBar = document.getElementById('tab-bar');
     const pageInput = document.getElementById('page-input');
     const pageTotal = document.getElementById('page-total');
     const docTitle = document.getElementById('doc-title');
     const syncBtn = document.getElementById('sync-btn');
     const toast = document.getElementById('toast');
     const modal = document.getElementById('config-modal');
+    const fileInput = document.getElementById('file-input');
 
-    let pdfDoc = null;
-    let docName = '';
-    let currentPage = 1;
-    let zoomFactor = 1.0;
-    let isRendering = false;
-    let pendingPage = null;
+    // Estado de pestañas y renderizado
+    let tabs = [];
+    let activeTabId = null;
+    let renderToken = 0;
+    let observer = null;
+    let renderedPages = new Map();
+    const MAX_RENDERED_PAGES = 14;
 
+    // Estado de gestos y UI móvil
+    let uiVisible = true;
+    let ignoreScrollUntil = 0;
+    let lastScrollTop = 0;
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchMoved = false;
+    let wasMultiTouch = false;
+    let lastTouchActionAt = 0;
+    let scrollDetectTimer = null;
+
+    // Tema visual
     const temas = ['', 'sepia', 'dark'];
     let temaIdx = Number(localStorage.getItem('lector_tema') || 0);
-    canvas.className = temas[temaIdx];
+    pagesContainer.className = temas[temaIdx];
+
+    // Migrar automáticamente la URL anterior (v1) a nombre en clave TFG
+    if (!localStorage.getItem('sync_code') && localStorage.getItem('sync_url')) {
+      const oldUrl = localStorage.getItem('sync_url').trim();
+      localStorage.setItem('sync_code', oldUrl === SERVIDORES.TFG ? 'TFG' : oldUrl);
+    }
+
+    function resolverUrl(clave) {
+      const limpia = (clave || '').trim();
+      if (!limpia) return '';
+      if (limpia.startsWith('http://') || limpia.startsWith('https://')) return limpia;
+      return SERVIDORES[limpia.toUpperCase()] || '';
+    }
+
+    function getConfig() {
+      if (sessionStorage.getItem('sync_guest') === '1') {
+        return {
+          code: sessionStorage.getItem('sync_code') || '',
+          pin: sessionStorage.getItem('sync_pin') || '',
+          guest: true
+        };
+      }
+      return {
+        code: localStorage.getItem('sync_code') || '',
+        pin: localStorage.getItem('sync_pin') || '',
+        guest: false
+      };
+    }
+
+    function isGuestMode() {
+      return sessionStorage.getItem('sync_guest') === '1';
+    }
+
+    function getActiveTab() {
+      return tabs.find((t) => t.id === activeTabId) || null;
+    }
 
     function showToast(msg) {
       toast.textContent = msg;
@@ -211,110 +570,388 @@
       showToast.t = setTimeout(() => toast.classList.remove('show'), 2800);
     }
 
-    // --- IndexedDB para guardar el PDF en local ---
+    function setUiVisible(visible) {
+      if (!isMobileLayout()) {
+        uiVisible = true;
+        document.body.classList.remove('ui-hidden');
+        return;
+      }
+      uiVisible = visible;
+      document.body.classList.toggle('ui-hidden', !visible);
+    }
+
+    // --- IndexedDB para guardar pestañas abiertas en local ---
     function abrirDB() {
       return new Promise((resolve, reject) => {
-        const req = indexedDB.open('MiLectorPDF_DB', 1);
-        req.onupgradeneeded = () => req.result.createObjectStore('archivos');
+        const req = indexedDB.open('MiLectorPDF_DB', 2);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('archivos')) {
+            db.createObjectStore('archivos');
+          }
+        };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
       });
     }
 
-    async function guardarPDFLocal(nombre, blob) {
-      const db = await abrirDB();
-      const tx = db.transaction('archivos', 'readwrite');
-      tx.objectStore('archivos').put({ nombre, blob }, 'ultimo_pdf');
+    async function persistirPestanas() {
+      if (isGuestMode()) return;
+      try {
+        const db = await abrirDB();
+        const tx = db.transaction('archivos', 'readwrite');
+        const store = tx.objectStore('archivos');
+        const data = tabs.map((t) => ({ id: t.id, name: t.name, blob: t.blob }));
+        store.put(data, 'pestanas_abiertas');
+        store.put(activeTabId, 'pestana_activa');
+      } catch (_) {}
     }
 
-    async function leerPDFLocal() {
-      const db = await abrirDB();
-      return new Promise((resolve) => {
-        const tx = db.transaction('archivos', 'readonly');
-        const req = tx.objectStore('archivos').get('ultimo_pdf');
-        req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => resolve(null);
-      });
+    async function cargarPestanasGuardadas() {
+      if (isGuestMode()) return null;
+      try {
+        const db = await abrirDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction('archivos', 'readonly');
+          const store = tx.objectStore('archivos');
+          const rTabs = store.get('pestanas_abiertas');
+          const rAct = store.get('pestana_activa');
+          const rLegacy = store.get('ultimo_pdf');
+          tx.oncomplete = () => resolve({
+            savedTabs: rTabs.result || null,
+            savedActive: rAct.result || null,
+            legacy: rLegacy.result || null
+          });
+          tx.onerror = () => resolve(null);
+        });
+      } catch (_) {
+        return null;
+      }
     }
 
-    // --- Progreso local ---
+    async function borrarDBLocal() {
+      try {
+        const db = await abrirDB();
+        const tx = db.transaction('archivos', 'readwrite');
+        tx.objectStore('archivos').clear();
+      } catch (_) {}
+    }
+
+    // --- Progreso local por nombre de PDF ---
     function getProgresoLocal(nombre) {
-      const raw = localStorage.getItem('prog_' + nombre);
+      const store = isGuestMode() ? sessionStorage : localStorage;
+      const raw = store.getItem('prog_' + nombre);
       return raw ? JSON.parse(raw) : { pagina: 1, updatedAt: 0 };
     }
 
     function setProgresoLocal(nombre, pagina, updatedAt = Date.now()) {
-      localStorage.setItem('prog_' + nombre, JSON.stringify({ pagina, updatedAt }));
+      const store = isGuestMode() ? sessionStorage : localStorage;
+      store.setItem('prog_' + nombre, JSON.stringify({ pagina, updatedAt }));
     }
 
-    // --- Renderizado nítido ---
-    async function renderPage(num) {
-      if (!pdfDoc) return;
-      if (isRendering) {
-        pendingPage = num;
+    // --- Barra de pestañas ---
+    function renderTabBar() {
+      tabBar.innerHTML = '';
+      if (tabs.length === 0) {
+        tabBar.classList.add('empty');
+        docTitle.textContent = 'Sin PDF';
+        docTitle.title = 'Sin PDF';
+        pageInput.value = 1;
+        pageTotal.textContent = '/ 0';
+        emptyState.hidden = false;
+        pagesContainer.hidden = true;
         return;
       }
-      isRendering = true;
-      currentPage = num;
-      pageInput.value = num;
 
-      const page = await pdfDoc.getPage(num);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-      const unscaled = page.getViewport({ scale: 1 });
-      const anchoDisponible = Math.max(viewer.clientWidth - 16, 280);
-      const scale = (anchoDisponible / unscaled.width) * zoomFactor;
-      const viewport = page.getViewport({ scale });
+      tabBar.classList.remove('empty');
+      tabs.forEach((tab) => {
+        const el = document.createElement('div');
+        el.className = 'tab-item' + (tab.id === activeTabId ? ' active' : '');
+        el.title = tab.name;
 
-      canvas.width = Math.floor(viewport.width * dpr);
-      canvas.height = Math.floor(viewport.height * dpr);
-      canvas.style.width = Math.floor(viewport.width) + 'px';
-      canvas.style.height = Math.floor(viewport.height) + 'px';
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'tab-name';
+        nameSpan.textContent = tab.name;
 
-      const transform = dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null;
-      await page.render({ canvasContext: ctx, viewport, transform }).promise;
+        const pageSpan = document.createElement('span');
+        pageSpan.className = 'tab-page';
+        pageSpan.textContent = 'p.' + tab.currentPage;
 
-      viewer.scrollTop = 0;
-      isRendering = false;
-      if (pendingPage !== null) {
-        const next = pendingPage;
-        pendingPage = null;
-        renderPage(next);
+        const closeBtn = document.createElement('button');
+        closeBtn.className = 'tab-close';
+        closeBtn.textContent = '×';
+        closeBtn.title = 'Cerrar pestaña';
+        closeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          cerrarPestana(tab.id);
+        });
+
+        el.append(nameSpan, pageSpan, closeBtn);
+        el.addEventListener('click', () => activarPestana(tab.id));
+        tabBar.appendChild(el);
+      });
+
+      const addBtn = document.createElement('button');
+      addBtn.className = 'tab-add';
+      addBtn.textContent = '+';
+      addBtn.title = 'Abrir otro PDF en una pestaña nueva';
+      addBtn.addEventListener('click', () => fileInput.click());
+      tabBar.appendChild(addBtn);
+    }
+
+    function actualizarIndicadorPagina(tab) {
+      if (!tab) return;
+      pageInput.value = tab.currentPage;
+      const activeEl = tabBar.querySelector('.tab-item.active .tab-page');
+      if (activeEl) activeEl.textContent = 'p.' + tab.currentPage;
+    }
+
+    // --- Abrir, activar y cerrar pestañas ---
+    async function abrirArchivoPDF(nombre, blob, idExistente = null, activar = true) {
+      const yaAbierta = tabs.find((t) => t.name === nombre);
+      if (yaAbierta) {
+        if (activar) activarPestana(yaAbierta.id);
+        return yaAbierta;
+      }
+
+      showToast('Cargando ' + nombre + '...');
+      const buffer = await blob.arrayBuffer();
+      const pdfDoc = await pdfjsLib.getDocument({ data: buffer }).promise;
+      const firstPage = await pdfDoc.getPage(1);
+      const baseViewport = firstPage.getViewport({ scale: 1 });
+      const guardado = getProgresoLocal(nombre);
+
+      const nuevaTab = {
+        id: idExistente || ('tab_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+        name: nombre,
+        blob,
+        pdfDoc,
+        numPages: pdfDoc.numPages,
+        currentPage: Math.max(1, Math.min(pdfDoc.numPages, guardado.pagina || 1)),
+        zoom: 1.0,
+        baseWidth: baseViewport.width,
+        baseHeight: baseViewport.height
+      };
+
+      tabs.push(nuevaTab);
+      await persistirPestanas();
+
+      if (activar) {
+        await activarPestana(nuevaTab.id);
+        showToast(`${nombre} (${nuevaTab.numPages} págs.)`);
+      } else {
+        renderTabBar();
+      }
+      return nuevaTab;
+    }
+
+    async function activarPestana(tabId) {
+      const tab = tabs.find((t) => t.id === tabId);
+      if (!tab) return;
+      activeTabId = tab.id;
+      docTitle.textContent = tab.name;
+      docTitle.title = tab.name;
+      pageTotal.textContent = '/ ' + tab.numPages;
+      pageInput.max = tab.numPages;
+      pageInput.value = tab.currentPage;
+      emptyState.hidden = true;
+      pagesContainer.hidden = false;
+
+      renderTabBar();
+      await persistirPestanas();
+      construirScrollContinuo(tab, tab.currentPage);
+    }
+
+    async function cerrarPestana(tabId) {
+      const idx = tabs.findIndex((t) => t.id === tabId);
+      if (idx === -1) return;
+      tabs.splice(idx, 1);
+
+      if (activeTabId === tabId) {
+        if (observer) observer.disconnect();
+        renderedPages.clear();
+        pagesContainer.innerHTML = '';
+        if (tabs.length > 0) {
+          const siguiente = tabs[Math.max(0, idx - 1)];
+          await activarPestana(siguiente.id);
+        } else {
+          activeTabId = null;
+          renderTabBar();
+        }
+      } else {
+        renderTabBar();
+      }
+      await persistirPestanas();
+    }
+
+    // --- Scroll continuo con renderizado inteligente ---
+    function calcularEscalaBase(tab) {
+      if (isMobileLayout()) {
+        const anchoDisp = Math.max(viewer.clientWidth - 12, 260);
+        return anchoDisp / tab.baseWidth;
+      }
+      const anchoDisp = Math.max(viewer.clientWidth - 48, 320);
+      const altoDisp = Math.max(viewer.clientHeight - 36, 320);
+      const anchoIdeal = Math.min(anchoDisp, 960);
+      return Math.min(anchoIdeal / tab.baseWidth, (altoDisp / tab.baseHeight) * 1.15);
+    }
+
+    function construirScrollContinuo(tab, paginaDestino) {
+      renderToken++;
+      const myToken = renderToken;
+
+      if (observer) observer.disconnect();
+      renderedPages.clear();
+      pagesContainer.innerHTML = '';
+
+      const scale = calcularEscalaBase(tab) * tab.zoom;
+      const defaultW = Math.floor(tab.baseWidth * scale);
+      const defaultH = Math.floor(tab.baseHeight * scale);
+
+      const frag = document.createDocumentFragment();
+      for (let i = 1; i <= tab.numPages; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'page-slot';
+        slot.dataset.page = i;
+        slot.dataset.label = 'Página ' + i;
+        slot.dataset.rendered = '0';
+        slot.style.width = defaultW + 'px';
+        slot.style.height = defaultH + 'px';
+        frag.appendChild(slot);
+      }
+      pagesContainer.appendChild(frag);
+
+      observer = new IntersectionObserver((entries) => {
+        if (myToken !== renderToken) return;
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const slot = entry.target;
+            const num = Number(slot.dataset.page);
+            if (slot.dataset.rendered === '0') {
+              renderizarSlot(tab, slot, num, scale, myToken);
+            }
+          }
+        });
+      }, { root: viewer, rootMargin: '1100px 0px' });
+
+      pagesContainer.querySelectorAll('.page-slot').forEach((s) => observer.observe(s));
+      irAPagina(paginaDestino, false, true);
+    }
+
+    async function renderizarSlot(tab, slot, pageNum, scale, myToken) {
+      slot.dataset.rendered = 'loading';
+      try {
+        const page = await tab.pdfDoc.getPage(pageNum);
+        if (myToken !== renderToken) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.2);
+        const viewport = page.getViewport({ scale });
+        const cssW = Math.floor(viewport.width);
+        const cssH = Math.floor(viewport.height);
+
+        slot.style.width = cssW + 'px';
+        slot.style.height = cssH + 'px';
+
+        const c = document.createElement('canvas');
+        c.width = Math.floor(cssW * dpr);
+        c.height = Math.floor(cssH * dpr);
+        c.style.width = cssW + 'px';
+        c.style.height = cssH + 'px';
+
+        const context = c.getContext('2d');
+        const transform = dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null;
+        await page.render({ canvasContext: context, viewport, transform }).promise;
+
+        if (myToken !== renderToken) return;
+        slot.innerHTML = '';
+        slot.appendChild(c);
+        slot.dataset.rendered = '1';
+        renderedPages.set(pageNum, slot);
+
+        liberarPaginasLejanas(tab.currentPage);
+      } catch (_) {
+        slot.dataset.rendered = '0';
       }
     }
 
-    function irAPagina(num, guardarMarcaTiempo = true) {
-      if (!pdfDoc) return;
-      const destino = Math.max(1, Math.min(pdfDoc.numPages, Number(num) || 1));
-      if (guardarMarcaTiempo) setProgresoLocal(docName, destino);
-      renderPage(destino);
+    function liberarPaginasLejanas(paginaActual) {
+      if (renderedPages.size <= MAX_RENDERED_PAGES) return;
+      const ordenadas = [...renderedPages.entries()].sort(
+        (a, b) => Math.abs(b[0] - paginaActual) - Math.abs(a[0] - paginaActual)
+      );
+      while (renderedPages.size > MAX_RENDERED_PAGES && ordenadas.length > 0) {
+        const [num, slot] = ordenadas.shift();
+        if (Math.abs(num - paginaActual) <= 3) break;
+        const c = slot.querySelector('canvas');
+        if (c) { c.width = 0; c.height = 0; }
+        slot.innerHTML = '';
+        slot.dataset.rendered = '0';
+        renderedPages.delete(num);
+      }
     }
 
-    async function cargarPDF(nombre, blob) {
-      showToast('Cargando PDF...');
-      const buffer = await blob.arrayBuffer();
-      pdfDoc = await pdfjsLib.getDocument({ data: buffer }).promise;
-      docName = nombre;
-      docTitle.textContent = nombre;
-      pageTotal.textContent = '/ ' + pdfDoc.numPages;
-      pageInput.max = pdfDoc.numPages;
-      emptyState.hidden = true;
-      canvas.hidden = false;
+    function irAPagina(num, guardarMarcaTiempo = true, instant = false) {
+      const tab = getActiveTab();
+      if (!tab) return;
+      const destino = Math.max(1, Math.min(tab.numPages, Number(num) || 1));
+      tab.currentPage = destino;
+      actualizarIndicadorPagina(tab);
+      if (guardarMarcaTiempo) setProgresoLocal(tab.name, destino);
 
-      const guardado = getProgresoLocal(nombre);
-      irAPagina(guardado.pagina, false);
-      showToast(`Listo (${pdfDoc.numPages} págs.)`);
+      const slot = pagesContainer.querySelector(`.page-slot[data-page="${destino}"]`);
+      if (slot) {
+        ignoreScrollUntil = Date.now() + 500;
+        const offsetTop = slot.offsetTop - (isMobileLayout() ? 16 : 12);
+        viewer.scrollTo({ top: Math.max(0, offsetTop), behavior: instant ? 'auto' : 'smooth' });
+        lastScrollTop = Math.max(0, offsetTop);
+      }
+    }
+
+    function detectarPaginaVisible() {
+      const tab = getActiveTab();
+      if (!tab) return;
+      const slots = pagesContainer.children;
+      if (!slots.length) return;
+
+      const puntoRef = viewer.scrollTop + viewer.clientHeight * 0.35;
+      let mejor = tab.currentPage;
+
+      // Búsqueda binaria rápida para documentos largos (400+ págs.)
+      let lo = 0, hi = slots.length - 1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        const el = slots[mid];
+        const top = el.offsetTop;
+        const bottom = top + el.offsetHeight;
+        if (puntoRef < top) {
+          hi = mid - 1;
+        } else if (puntoRef > bottom) {
+          lo = mid + 1;
+        } else {
+          mejor = mid + 1;
+          break;
+        }
+        mejor = Math.min(slots.length, Math.max(1, lo + 1));
+      }
+
+      if (mejor !== tab.currentPage) {
+        tab.currentPage = mejor;
+        actualizarIndicadorPagina(tab);
+        setProgresoLocal(tab.name, mejor);
+      }
     }
 
     // --- Sincronización estilo Anki ---
     async function sincronizar() {
-      const url = localStorage.getItem('sync_url');
-      const pin = localStorage.getItem('sync_pin');
+      const { code, pin } = getConfig();
+      const url = resolverUrl(code);
       if (!url || !pin) {
         abrirConfig();
-        showToast('Configura primero tu URL y tu PIN');
+        showToast('Escribe tu nombre en clave (TFG) y tu contraseña');
         return;
       }
-      if (!pdfDoc) {
+      const tab = getActiveTab();
+      if (!tab) {
         showToast('Abre un PDF antes de sincronizar');
         return;
       }
@@ -322,92 +959,224 @@
       syncBtn.disabled = true;
       syncBtn.textContent = '...';
       try {
-        const getUrl = `${url}?pin=${encodeURIComponent(pin)}&doc=${encodeURIComponent(docName)}`;
+        const getUrl = `${url}?pin=${encodeURIComponent(pin)}&doc=${encodeURIComponent(tab.name)}`;
         const resGet = await fetch(getUrl);
         const remoto = await resGet.json();
-        if (!remoto.ok) throw new Error(remoto.error || 'Error al leer la nube');
+        if (!remoto.ok) throw new Error(remoto.error || 'Contraseña incorrecta');
 
-        const local = getProgresoLocal(docName);
+        const local = getProgresoLocal(tab.name);
 
-        if (remoto.encontrado && remoto.updatedAt > local.updatedAt && remoto.pagina !== currentPage) {
-          setProgresoLocal(docName, remoto.pagina, remoto.updatedAt);
-          irAPagina(remoto.pagina, false);
+        if (remoto.encontrado && remoto.updatedAt > local.updatedAt && remoto.pagina !== tab.currentPage) {
+          setProgresoLocal(tab.name, remoto.pagina, remoto.updatedAt);
+          irAPagina(remoto.pagina, false, true);
           showToast(`Actualizado desde la nube → Pág. ${remoto.pagina}`);
-        } else if (!remoto.encontrado || local.updatedAt > remoto.updatedAt || remoto.pagina !== currentPage) {
+        } else if (!remoto.encontrado || local.updatedAt > remoto.updatedAt || remoto.pagina !== tab.currentPage) {
           const ahora = local.updatedAt || Date.now();
-          setProgresoLocal(docName, currentPage, ahora);
+          setProgresoLocal(tab.name, tab.currentPage, ahora);
           const resPost = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ pin, doc: docName, pagina: currentPage, updatedAt: ahora })
+            body: JSON.stringify({ pin, doc: tab.name, pagina: tab.currentPage, updatedAt: ahora })
           });
           const postData = await resPost.json();
           if (!postData.ok) throw new Error(postData.error || 'Error al guardar');
-          showToast(`Guardado en la nube (Pág. ${currentPage})`);
+          showToast(`Guardado en la nube (Pág. ${tab.currentPage})`);
         } else {
-          showToast(`Ya estás al día (Pág. ${currentPage})`);
+          showToast(`Ya estás al día (Pág. ${tab.currentPage})`);
         }
       } catch (err) {
-        showToast('Error al sincronizar: ' + err.message);
+        showToast('Error: ' + err.message);
       } finally {
         syncBtn.disabled = false;
         syncBtn.textContent = 'Sincronizar';
       }
     }
 
-    // --- Eventos ---
-    document.getElementById('file-input').addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      await guardarPDFLocal(file.name, file);
-      await cargarPDF(file.name, file);
+    // --- Scroll continuo + auto-ocultar interfaz en móvil ---
+    viewer.addEventListener('scroll', () => {
+      const tab = getActiveTab();
+      if (!tab) return;
+
+      if (Date.now() >= ignoreScrollUntil) {
+        clearTimeout(scrollDetectTimer);
+        scrollDetectTimer = setTimeout(detectarPaginaVisible, 100);
+
+        if (isMobileLayout() && uiVisible && Math.abs(viewer.scrollTop - lastScrollTop) > 18) {
+          setUiVisible(false);
+        }
+      }
+      lastScrollTop = viewer.scrollTop;
+    }, { passive: true });
+
+    viewer.addEventListener('touchstart', (e) => {
+      if (!isMobileLayout() || !getActiveTab()) return;
+      if (e.touches.length > 1) {
+        wasMultiTouch = true;
+        lastTouchActionAt = Date.now();
+        return;
+      }
+      wasMultiTouch = false;
+      touchMoved = false;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    viewer.addEventListener('touchmove', (e) => {
+      if (!isMobileLayout() || !getActiveTab()) return;
+      if (e.touches.length > 1) {
+        wasMultiTouch = true;
+        lastTouchActionAt = Date.now();
+        if (uiVisible) setUiVisible(false);
+        return;
+      }
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+      if (Math.hypot(dx, dy) > 16) {
+        touchMoved = true;
+        lastTouchActionAt = Date.now();
+        if (uiVisible) setUiVisible(false);
+      }
+    }, { passive: true });
+
+    viewer.addEventListener('click', () => {
+      if (!isMobileLayout() || !getActiveTab()) return;
+      if (touchMoved || wasMultiTouch || Date.now() - lastTouchActionAt < 250) return;
+      setUiVisible(!uiVisible);
     });
 
-    document.getElementById('prev-btn').addEventListener('click', () => irAPagina(currentPage - 1));
-    document.getElementById('next-btn').addEventListener('click', () => irAPagina(currentPage + 1));
+    // Reajuste al cambiar tamaño de ventana o girar móvil
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      if (!isMobileLayout()) setUiVisible(true);
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const tab = getActiveTab();
+        if (tab) construirScrollContinuo(tab, tab.currentPage);
+      }, 220);
+    });
+
+    // --- Eventos de controles ---
+    fileInput.addEventListener('change', async (e) => {
+      const files = [...e.target.files];
+      fileInput.value = '';
+      for (let i = 0; i < files.length; i++) {
+        await abrirArchivoPDF(files[i].name, files[i], null, i === files.length - 1);
+      }
+    });
+
+    document.getElementById('prev-btn').addEventListener('click', () => {
+      const tab = getActiveTab();
+      if (tab) irAPagina(tab.currentPage - 1);
+    });
+    document.getElementById('next-btn').addEventListener('click', () => {
+      const tab = getActiveTab();
+      if (tab) irAPagina(tab.currentPage + 1);
+    });
     pageInput.addEventListener('change', () => irAPagina(pageInput.value));
 
     document.getElementById('zoom-in').addEventListener('click', () => {
-      zoomFactor = Math.min(3, zoomFactor + 0.2);
-      renderPage(currentPage);
+      const tab = getActiveTab();
+      if (!tab) return;
+      tab.zoom = Math.min(2.6, Number((tab.zoom + 0.2).toFixed(2)));
+      construirScrollContinuo(tab, tab.currentPage);
     });
     document.getElementById('zoom-out').addEventListener('click', () => {
-      zoomFactor = Math.max(0.6, zoomFactor - 0.2);
-      renderPage(currentPage);
+      const tab = getActiveTab();
+      if (!tab) return;
+      tab.zoom = Math.max(0.6, Number((tab.zoom - 0.2).toFixed(2)));
+      construirScrollContinuo(tab, tab.currentPage);
     });
 
     document.getElementById('theme-btn').addEventListener('click', () => {
       temaIdx = (temaIdx + 1) % temas.length;
       localStorage.setItem('lector_tema', temaIdx);
-      canvas.className = temas[temaIdx];
+      pagesContainer.className = temas[temaIdx];
       showToast('Tema: ' + (temas[temaIdx] || 'claro'));
     });
 
     syncBtn.addEventListener('click', sincronizar);
 
+    // --- Modal de nombre en clave y modo invitado ---
     function abrirConfig() {
-      document.getElementById('url-input').value = localStorage.getItem('sync_url') || '';
-      document.getElementById('pin-input').value = localStorage.getItem('sync_pin') || '';
+      const cfg = getConfig();
+      document.getElementById('code-input').value = cfg.code || 'TFG';
+      document.getElementById('pin-input').value = cfg.pin || '';
+      document.getElementById('guest-check').checked = cfg.guest;
       modal.showModal();
     }
+
     document.getElementById('config-btn').addEventListener('click', abrirConfig);
     document.getElementById('close-config').addEventListener('click', () => modal.close());
+
     document.getElementById('save-config').addEventListener('click', () => {
-      localStorage.setItem('sync_url', document.getElementById('url-input').value.trim());
-      localStorage.setItem('sync_pin', document.getElementById('pin-input').value.trim());
+      const code = document.getElementById('code-input').value.trim();
+      const pin = document.getElementById('pin-input').value.trim();
+      const guest = document.getElementById('guest-check').checked;
+
+      if (!resolverUrl(code)) {
+        showToast('Nombre en clave no reconocido (usa TFG)');
+        return;
+      }
+
+      if (guest) {
+        sessionStorage.setItem('sync_guest', '1');
+        sessionStorage.setItem('sync_code', code);
+        sessionStorage.setItem('sync_pin', pin);
+        localStorage.removeItem('sync_code');
+        localStorage.removeItem('sync_pin');
+        localStorage.removeItem('sync_url');
+        showToast('Modo invitado activo (se borrará al cerrar)');
+      } else {
+        sessionStorage.removeItem('sync_guest');
+        sessionStorage.removeItem('sync_code');
+        sessionStorage.removeItem('sync_pin');
+        localStorage.setItem('sync_code', code);
+        localStorage.setItem('sync_pin', pin);
+        showToast('Acceso guardado en este dispositivo');
+      }
       modal.close();
-      showToast('Configuración guardada');
     });
 
+    document.getElementById('wipe-btn').addEventListener('click', async () => {
+      localStorage.clear();
+      sessionStorage.clear();
+      await borrarDBLocal();
+      tabs = [];
+      activeTabId = null;
+      if (observer) observer.disconnect();
+      renderedPages.clear();
+      pagesContainer.innerHTML = '';
+      renderTabBar();
+      modal.close();
+      showToast('Clave y PDFs borrados de este navegador');
+    });
+
+    // Atajos de teclado en PC
     document.addEventListener('keydown', (e) => {
       if (document.activeElement.tagName === 'INPUT') return;
-      if (e.key === 'ArrowRight') irAPagina(currentPage + 1);
-      if (e.key === 'ArrowLeft') irAPagina(currentPage - 1);
+      const tab = getActiveTab();
+      if (!tab) return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+        e.preventDefault();
+        irAPagina(tab.currentPage + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        irAPagina(tab.currentPage - 1);
+      }
     });
 
-    // Cargar automáticamente el último PDF guardado al abrir la app
-    leerPDFLocal().then((guardado) => {
-      if (guardado) cargarPDF(guardado.nombre, guardado.blob);
+    // Restaurar pestañas guardadas al iniciar
+    cargarPestanasGuardadas().then(async (res) => {
+      if (!res) return;
+      if (res.savedTabs && res.savedTabs.length > 0) {
+        for (const item of res.savedTabs) {
+          await abrirArchivoPDF(item.name, item.blob, item.id, false);
+        }
+        const target = tabs.find((t) => t.id === res.savedActive) || tabs[0];
+        if (target) await activarPestana(target.id);
+      } else if (res.legacy) {
+        await abrirArchivoPDF(res.legacy.nombre, res.legacy.blob, null, true);
+      }
     });
   </script>
 </body>
