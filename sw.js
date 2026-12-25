@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mi-lector-pdf-v3';
+const CACHE_NAME = 'mi-lector-pdf-v2';
 const ASSETS = [
   './',
   './index.html',
