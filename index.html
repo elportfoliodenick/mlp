@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <meta name="theme-color" content="#161616">
+  <meta name="theme-color" content="#16181c">
   <title>Mi Lector PDF</title>
   <link rel="manifest" href="manifest.json">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -17,9 +17,10 @@
       --muted: #9aa0ae;
       --accent: #3b82f6;
       --accent-hover: #2563eb;
+      --pin: #facc15;
       --danger: #ef4444;
       --rail-w: 44px;
-      --sidebar-w: 330px;
+      --sidebar-w: 340px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -62,7 +63,28 @@
     button.danger { background: #38181b; border-color: #7f1d1d; color: #fca5a5; }
     button.danger:hover { background: #4c1d22; }
     button.sm { padding: 4px 7px; font-size: 12px; }
-    button.icon-only { padding: 6px; width: 32px; height: 32px; }
+    button.link-btn {
+      background: transparent;
+      border: none;
+      color: #93c5fd;
+      padding: 4px 2px;
+      font-size: 12.5px;
+      text-decoration: underline;
+    }
+    button.link-btn:hover { color: #bfdbfe; background: transparent; }
+
+    .mini-icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 2px 5px;
+      font-size: 13px;
+      border-radius: 5px;
+      line-height: 1;
+      opacity: 0.8;
+    }
+    .mini-icon-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.12); opacity: 1; }
+    .mini-icon-btn.pinned { color: var(--pin); opacity: 1; }
 
     /* ============================================================
        RAIL IZQUIERDO ESTILO AUTOCAD (PC)
@@ -95,7 +117,7 @@
     .rail-btn.sync-rail { color: #93c5fd; }
 
     /* ============================================================
-       PANEL LATERAL DESPLEGABLE / FIJABLE Y REDIMENSIONABLE
+       PANEL LATERAL AUTO-OCULTABLE / FIJABLE / REDIMENSIONABLE
        ============================================================ */
     #sidebar {
       position: fixed;
@@ -103,7 +125,7 @@
       left: var(--rail-w);
       height: 100dvh;
       width: var(--sidebar-w);
-      min-width: 240px;
+      min-width: 250px;
       max-width: 82vw;
       background: var(--panel);
       border-right: 1px solid var(--border);
@@ -135,7 +157,6 @@
       user-select: none;
     }
 
-    /* Tirador ancho y permisivo (18px) */
     #resize-handle {
       position: absolute;
       top: 0;
@@ -188,7 +209,7 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      max-width: 145px;
+      max-width: 155px;
     }
     .profile-badge span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .sb-actions { display: flex; gap: 4px; flex-wrap: wrap; }
@@ -239,61 +260,98 @@
       flex-wrap: wrap;
     }
 
-    /* --- Árbol de carpetas y sesiones --- */
+    /* --- Buscadores --- */
+    .search-wrap { position: relative; display: flex; align-items: center; }
+    .search-box {
+      width: 100%;
+      background: #121317;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 28px 7px 10px;
+      font-size: 13px;
+    }
+    .search-box:focus { outline: none; border-color: var(--accent); }
+    .search-clear {
+      position: absolute;
+      right: 5px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 2px 6px;
+      font-size: 14px;
+      display: none;
+    }
+    .search-clear.show { display: inline-flex; }
+    .search-clear:hover { color: #fff; background: transparent; }
+
+    /* --- Árbol de carpetas y sesiones (con Drag & Drop + Fijar) --- */
     .folder-card {
       background: #15171b;
       border: 1px solid var(--border);
       border-radius: 9px;
       overflow: hidden;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    .folder-card.folder-pinned {
+      border-color: #6b5c1d;
+    }
+    .folder-card.drag-over {
+      border: 2px dashed var(--accent);
+      background: #172336;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
     }
     .folder-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 7px 9px;
+      gap: 4px;
+      padding: 7px 6px 7px 8px;
       cursor: pointer;
       user-select: none;
       background: #1d2026;
       font-size: 13px;
       font-weight: 600;
     }
+    .folder-card.folder-pinned .folder-head {
+      background: #22201a;
+    }
     .folder-head:hover { background: #252931; }
-    .folder-title { display: flex; align-items: center; gap: 6px; overflow: hidden; }
-    .folder-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .folder-children { display: flex; flex-direction: column; padding: 4px; gap: 3px; }
+    .folder-title { display: flex; align-items: center; gap: 5px; overflow: hidden; flex: 1; min-width: 0; }
+    .folder-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .folder-actions { display: flex; align-items: center; gap: 1px; flex-shrink: 0; }
+    .folder-children { display: flex; flex-direction: column; padding: 4px; gap: 3px; min-height: 8px; }
     .folder-card.collapsed .folder-children { display: none; }
 
     .session-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      padding: 6px 8px;
+      gap: 4px;
+      padding: 6px 6px 6px 8px;
       border-radius: 7px;
-      cursor: pointer;
+      cursor: grab;
       font-size: 12.5px;
       color: #c9ced8;
       border: 1px solid transparent;
+      transition: background 0.12s, border-color 0.12s;
     }
+    .session-row:active { cursor: grabbing; }
     .session-row:hover { background: #232730; color: #fff; }
+    .session-row.session-pinned { border-left: 3px solid var(--pin); background: #1e1d16; }
     .session-row.active {
       background: #1d3252;
       border-color: var(--accent);
       color: #fff;
       font-weight: 600;
     }
-    .session-meta { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+    .session-row.dragging { opacity: 0.4; border-style: dashed; border-color: var(--accent); }
+    .session-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+    .session-right { display: flex; align-items: center; gap: 1px; flex-shrink: 0; }
+    .session-meta { font-size: 11px; color: var(--muted); margin-right: 2px; }
 
-    /* --- Notas, Buscador y Colores --- */
-    .search-box {
-      width: 100%;
-      background: #121317;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 13px;
-    }
-    .search-box:focus { outline: none; border-color: var(--accent); }
+    .dnd-hint { font-size: 11px; color: var(--muted); opacity: 0.8; text-align: center; padding: 2px 0; }
+
+    /* --- Notas y colores --- */
     .filter-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .chip {
       padding: 3px 8px;
@@ -327,22 +385,8 @@
       cursor: pointer;
     }
     .note-card:hover { background: #1f2229; }
-    .note-card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 11px;
-      color: var(--muted);
-    }
-    .note-card-doc {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      max-width: 65%;
-      color: #93c5fd;
-      font-weight: 600;
-    }
+    .note-card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--muted); }
+    .note-card-doc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 65%; color: #93c5fd; font-weight: 600; }
     .note-card-text { font-size: 12.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
     .note-card-actions { display: flex; justify-content: flex-end; gap: 4px; }
 
@@ -368,8 +412,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
     }
-    .empty-mini { font-size: 12px; color: var(--muted); text-align: center; padding: 14px 8px; }
+    .empty-mini { font-size: 12px; color: var(--muted); text-align: center; padding: 10px 8px; }
 
     /* ============================================================
        ZONA PRINCIPAL: PESTAÑAS + VISOR PDF
@@ -441,7 +486,6 @@
     }
     #page-total { font-size: 12px; color: var(--muted); white-space: nowrap; }
 
-    /* Barra flotante de subrayado cuando está activo */
     #hl-toolbar {
       display: none;
       align-items: center;
@@ -499,18 +543,8 @@
     #pages-container.sepia canvas { filter: sepia(0.35) contrast(0.95); }
     #pages-container.dark canvas { filter: invert(0.9) hue-rotate(180deg); }
 
-    /* Capa de subrayados por página */
-    .hl-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 5;
-      pointer-events: none;
-    }
-    body.hl-mode .hl-layer {
-      pointer-events: auto;
-      cursor: crosshair;
-      touch-action: none;
-    }
+    .hl-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+    body.hl-mode .hl-layer { pointer-events: auto; cursor: crosshair; touch-action: none; }
     .hl-box {
       position: absolute;
       border-radius: 3px;
@@ -531,19 +565,12 @@
       padding: 1px 3px;
       opacity: 1;
     }
-    .hl-box.flash {
-      animation: hlPulse 1.4s ease;
-    }
+    .hl-box.flash { animation: hlPulse 1.4s ease; }
     @keyframes hlPulse {
       0%, 100% { opacity: 0.45; outline: 0 solid #fff; }
       25%, 65% { opacity: 0.85; outline: 3px solid #fff; }
     }
-    .hl-draft {
-      position: absolute;
-      border: 2px dashed #fff;
-      opacity: 0.45;
-      pointer-events: none;
-    }
+    .hl-draft { position: absolute; border: 2px dashed #fff; opacity: 0.45; pointer-events: none; }
 
     #empty-state, #missing-file-card {
       text-align: center;
@@ -551,7 +578,7 @@
       padding: 24px;
       color: var(--muted);
       line-height: 1.65;
-      max-width: 420px;
+      max-width: 430px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -559,7 +586,6 @@
     #missing-file-card h3 { color: #fff; margin-bottom: 8px; font-size: 16px; }
     #missing-file-card p { font-size: 13px; margin-bottom: 14px; }
 
-    /* Barra inferior exclusiva móvil */
     #mobile-bottom {
       display: none;
       position: fixed;
@@ -577,13 +603,7 @@
       transition: transform 0.22s ease, opacity 0.22s ease;
     }
     #mobile-menu-btn { display: none; }
-    #mobile-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.6);
-      z-index: 34;
-    }
+    #mobile-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 34; }
 
     #toast {
       position: fixed;
@@ -598,12 +618,143 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.22s;
-      z-index: 60;
+      z-index: 80;
       max-width: 90vw;
     }
     #toast.show { opacity: 1; }
 
-    /* Modales */
+    /* ============================================================
+       PANTALLA DE BIENVENIDA / ACCESO POR PASOS (SERVER -> PERFIL)
+       ============================================================ */
+    #auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #1b2230 0%, #0d0e11 72%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+    #auth-overlay.show { display: flex; }
+
+    .auth-card {
+      width: min(94vw, 430px);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.65);
+    }
+    .auth-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .auth-logo-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-hover);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+    }
+    .auth-logo h2 { font-size: 18px; line-height: 1.2; }
+    .auth-logo p { font-size: 12px; color: var(--muted); }
+
+    .auth-steps {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .auth-step-pill {
+      flex: 1;
+      text-align: center;
+      font-size: 11.5px;
+      padding: 5px;
+      border-radius: 99px;
+      background: #131519;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .auth-step-pill.active { background: #1e3a5f; border-color: var(--accent); color: #dbeafe; font-weight: 600; }
+
+    .auth-pane { display: none; }
+    .auth-pane.active { display: block; }
+
+    .auth-helper {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .auth-server-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #131519;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #131519;
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .auth-tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 7px 6px;
+      border-radius: 6px;
+      font-size: 12.5px;
+    }
+    .auth-tab.active { background: var(--panel-2); color: #fff; font-weight: 600; }
+
+    .auth-error {
+      display: none;
+      background: #38181b;
+      border: 1px solid #7f1d1d;
+      color: #fca5a5;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .auth-error.show { display: block; }
+
+    .auth-card label.fl, dialog label.fl { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+    .auth-card input[type="text"],
+    .auth-card input[type="password"],
+    dialog input[type="text"],
+    dialog input[type="password"],
+    dialog select,
+    dialog textarea {
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 9px 10px;
+      background: #111214;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13.5px;
+    }
+    .auth-card input:focus, dialog input:focus, dialog textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
     dialog {
       margin: auto;
       background: var(--panel);
@@ -615,19 +766,6 @@
     }
     dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
     dialog h3 { margin-bottom: 12px; font-size: 16px; }
-    dialog label.fl { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
-    dialog input[type="text"],
-    dialog input[type="password"],
-    dialog select,
-    dialog textarea {
-      width: 100%;
-      margin-bottom: 12px;
-      padding: 8px 10px;
-      background: #111214;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 13.5px;
-    }
     dialog textarea { min-height: 88px; resize: vertical; }
     .modal-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .modal-right { display: flex; gap: 8px; margin-left: auto; }
@@ -645,35 +783,18 @@
       font-size: 12.5px;
     }
 
-    /* ============================================================
-       MODO MÓVIL (Android)
-       ============================================================ */
     @media (max-width: 767px) {
       #sidebar-rail { display: none; }
       #resize-handle { display: none; }
       #mobile-menu-btn { display: inline-flex; }
       #mobile-bottom { display: flex; }
 
-      #sidebar {
-        left: 0;
-        width: min(88vw, 360px) !important;
-        max-width: 92vw;
-      }
-      body.sidebar-pinned #sidebar {
-        position: fixed;
-        left: 0;
-      }
+      #sidebar { left: 0; width: min(88vw, 360px) !important; max-width: 92vw; }
+      body.sidebar-pinned #sidebar { position: fixed; left: 0; }
       body.sidebar-open #mobile-backdrop { display: block; }
 
-      #top-bar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 48px;
-      }
+      #top-bar { position: fixed; top: 0; left: 0; right: 0; height: 48px; }
       .top-right-controls { display: none; }
-
       #viewer { padding: 56px 6px 76px; }
       #toast { bottom: 68px; right: 50%; transform: translateX(50%); }
 
@@ -683,6 +804,84 @@
   </style>
 </head>
 <body>
+  <!-- PANTALLA DE BIENVENIDA / ACCESO (PRIMERA VEZ O AL CERRAR SESIÓN) -->
+  <div id="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-heading">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="auth-logo-badge">📘</div>
+        <div>
+          <h2 id="auth-heading">Mi Lector PDF</h2>
+          <p>Sincronización personal por Google Sheets</p>
+        </div>
+      </div>
+
+      <div class="auth-steps">
+        <div class="auth-step-pill active" id="pill-step-1">1. Clave de servidor</div>
+        <div class="auth-step-pill" id="pill-step-2">2. Tu perfil</div>
+      </div>
+
+      <div class="auth-error" id="auth-error"></div>
+
+      <!-- PASO 1: SERVIDOR -->
+      <div class="auth-pane active" id="auth-step-1">
+        <p class="auth-helper">
+          La <strong>clave de servidor</strong> es el atajo que conecta el lector con tu Google Sheets (en vez de pegar la URL larga <code>/exec</code>).
+          Si entras a tu servidor usa <strong>tfg</strong>; si invitas a alguien con su propia hoja, puede pegar su enlace aquí.
+        </p>
+        <label class="fl" for="aw-server">Clave de servidor o URL (/exec):</label>
+        <input type="text" id="aw-server" placeholder="tfg" autocomplete="off">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:4px;">
+          <button class="link-btn" id="aw-local-only" type="button">Usar solo en local (sin nube)</button>
+          <button class="primary" id="aw-next-btn" type="button">Continuar →</button>
+        </div>
+      </div>
+
+      <!-- PASO 2: PERFIL (ENTRAR O CREAR) -->
+      <div class="auth-pane" id="auth-step-2">
+        <div class="auth-server-pill">
+          <span>🌐 Servidor: <strong id="aw-server-label">tfg</strong></span>
+          <button class="link-btn" id="aw-change-server" type="button">Cambiar</button>
+        </div>
+
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="aw-tab-login" type="button">Entrar a mi perfil</button>
+          <button class="auth-tab" id="aw-tab-create" type="button">Crear perfil nuevo</button>
+        </div>
+
+        <!-- SUBPESTAÑA: LOGIN -->
+        <div id="aw-login-form">
+          <label class="fl" for="aw-profile">Nombre de perfil:</label>
+          <input type="text" id="aw-profile" placeholder="Ej: Nik" autocomplete="username">
+          <label class="fl" for="aw-pin">Contraseña:</label>
+          <input type="password" id="aw-pin" placeholder="Tu contraseña" autocomplete="current-password">
+          <label class="check-row">
+            <input type="checkbox" id="aw-guest">
+            Modo invitado (no recordar clave ni PDFs en este PC)
+          </label>
+          <button class="primary" id="aw-login-btn" type="button" style="width:100%; padding:9px;">Entrar y sincronizar</button>
+        </div>
+
+        <!-- SUBPESTAÑA: CREAR PERFIL -->
+        <div id="aw-create-form" hidden>
+          <p class="auth-helper">Para añadir una fila nueva en la hoja <strong>Perfiles</strong> de forma segura, autorízalo con un perfil administrador existente.</p>
+          <label class="fl" for="aw-new-profile">Nombre del nuevo perfil:</label>
+          <input type="text" id="aw-new-profile" placeholder="Ej: Invitado o Trabajo" autocomplete="off">
+          <label class="fl" for="aw-new-pin">Contraseña del nuevo perfil:</label>
+          <input type="password" id="aw-new-pin" placeholder="Contraseña nueva" autocomplete="new-password">
+          <label class="fl" for="aw-admin-profile">Perfil administrador que autoriza:</label>
+          <input type="text" id="aw-admin-profile" placeholder="Nik" autocomplete="off">
+          <label class="fl" for="aw-admin-pin">Contraseña del administrador:</label>
+          <input type="password" id="aw-admin-pin" placeholder="Contraseña admin" autocomplete="off">
+          <label class="check-row">
+            <input type="checkbox" id="aw-new-guest">
+            Entrar en modo invitado al crearlo
+          </label>
+          <button class="primary" id="aw-create-btn" type="button" style="width:100%; padding:9px;">Crear perfil y entrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- RAIL IZQUIERDO ESTILO AUTOCAD (PC) -->
   <div id="sidebar-rail" aria-label="Barra lateral rápida">
     <div class="rail-group">
@@ -694,20 +893,20 @@
     </div>
     <div class="rail-group">
       <button class="rail-btn sync-rail" id="rail-sync-btn" title="Sincronizar con Google Sheets">☁</button>
-      <button class="rail-btn" id="rail-cfg-btn" title="Perfil y acceso">⚙</button>
+      <button class="rail-btn" id="rail-cfg-btn" title="Perfil y servidor">⚙</button>
     </div>
   </div>
 
   <div id="mobile-backdrop"></div>
 
-  <!-- PANEL LATERAL AUTO-OCULTABLE / FIJABLE / REDIMENSIONABLE -->
+  <!-- PANEL LATERAL -->
   <aside id="sidebar">
     <div id="resize-handle" title="Arrastra para ajustar el ancho"></div>
 
     <div class="sb-header">
       <div class="sb-top-row">
-        <button class="profile-badge" id="profile-btn" title="Cambiar perfil o contraseña">
-          👤 <span id="profile-name-label">Nik</span>
+        <button class="profile-badge" id="profile-btn" title="Gestionar perfil o cambiar cuenta">
+          👤 <span id="profile-name-label">—</span>
         </button>
         <div class="sb-actions">
           <button class="sm" id="expand-btn" title="Expandir / Restaurar ancho">⤢</button>
@@ -724,8 +923,13 @@
     </div>
 
     <div class="sb-body">
-      <!-- PESTAÑA 1: CARPETAS Y SESIONES -->
+      <!-- PESTAÑA 1: CARPETAS, BUSCADOR Y SESIONES -->
       <section class="sb-pane active" id="pane-sesiones">
+        <div class="search-wrap">
+          <input type="search" id="folders-search" class="search-box" placeholder="Buscar carpeta, sesión o PDF...">
+          <button class="search-clear" id="folders-search-clear" title="Limpiar búsqueda">×</button>
+        </div>
+
         <div class="section-label">
           <span>Carpetas y sesiones</span>
           <div style="display:flex; gap:4px;">
@@ -734,8 +938,9 @@
           </div>
         </div>
         <div id="folders-tree" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div class="dnd-hint">Arrastra una sesión a otra carpeta para moverla · 📌 para fijar arriba</div>
 
-        <div class="section-label" style="margin-top:6px;">
+        <div class="section-label" style="margin-top:4px;">
           <span>PDFs en esta sesión</span>
           <div style="display:flex; gap:4px;">
             <label class="btn sm" title="Cargar PDF desde tu dispositivo">
@@ -750,7 +955,10 @@
 
       <!-- PESTAÑA 2: NOTAS, SUBRAYADOS Y BUSCADOR -->
       <section class="sb-pane" id="pane-notas">
-        <input type="search" id="notes-search" class="search-box" placeholder="Buscar en notas y subrayados...">
+        <div class="search-wrap">
+          <input type="search" id="notes-search" class="search-box" placeholder="Buscar en notas y subrayados...">
+          <button class="search-clear" id="notes-search-clear" title="Limpiar búsqueda">×</button>
+        </div>
         <div class="filter-row">
           <button class="chip active" id="scope-current">PDF actual</button>
           <button class="chip" id="scope-all">Todos los PDFs</button>
@@ -825,7 +1033,6 @@
       <div id="pages-container" hidden></div>
     </main>
 
-    <!-- BARRA INFERIOR MÓVIL -->
     <footer id="mobile-bottom">
       <button class="sm" id="m-prev">▲</button>
       <div style="display:flex; align-items:center; gap:4px;">
@@ -841,43 +1048,44 @@
 
   <div id="toast"></div>
 
-  <!-- MODAL: PERFIL Y ACCESO -->
-  <dialog id="config-modal">
-    <h3>Perfil y sincronización</h3>
-    <label class="fl" for="cfg-code">Clave de servidor (por defecto: tfg):</label>
-    <input type="text" id="cfg-code" placeholder="tfg" autocomplete="off">
-    <label class="fl" for="cfg-profile">Perfil:</label>
-    <input type="text" id="cfg-profile" placeholder="Nik" autocomplete="off">
-    <label class="fl" for="cfg-pin">Contraseña:</label>
-    <input type="password" id="cfg-pin" placeholder="Tu contraseña">
-    <label class="check-row">
-      <input type="checkbox" id="cfg-guest">
-      Modo invitado (no recordar contraseña ni archivos en este PC)
-    </label>
-    <div class="modal-row" style="margin-bottom:10px;">
-      <button class="sm" id="open-new-profile-btn">+ Crear perfil nuevo en Sheets</button>
-      <button class="sm danger" id="wipe-btn">Limpiar PC</button>
+  <!-- MODAL: CREAR / EDITAR CARPETA O SESIÓN -->
+  <dialog id="fs-modal">
+    <h3 id="fs-modal-title">Editar</h3>
+    <div id="fs-folder-wrap">
+      <label class="fl" for="fs-folder-input">Nombre de la carpeta:</label>
+      <input type="text" id="fs-folder-input" list="fs-folders-datalist" placeholder="Ej: TFG, Estructuras..." autocomplete="off">
+      <datalist id="fs-folders-datalist"></datalist>
+    </div>
+    <div id="fs-session-wrap">
+      <label class="fl" for="fs-session-input">Nombre de la sesión:</label>
+      <input type="text" id="fs-session-input" placeholder="Ej: Cálculos, Normativa..." autocomplete="off">
     </div>
     <div class="modal-row">
       <div class="modal-right">
-        <button id="cfg-cancel">Cancelar</button>
-        <button class="primary" id="cfg-save">Guardar y entrar</button>
+        <button id="fs-cancel">Cancelar</button>
+        <button class="primary" id="fs-save">Guardar</button>
       </div>
     </div>
   </dialog>
 
-  <!-- MODAL: CREAR NUEVO PERFIL EN SHEETS -->
-  <dialog id="new-profile-modal">
-    <h3>Crear perfil nuevo en tu Sheets</h3>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">Se autoriza usando tu perfil actual y se añade una fila nueva en la hoja <strong>Perfiles</strong>.</p>
-    <label class="fl" for="np-name">Nombre del nuevo perfil:</label>
-    <input type="text" id="np-name" placeholder="Ej: Trabajo">
-    <label class="fl" for="np-pin">Contraseña del nuevo perfil:</label>
-    <input type="password" id="np-pin" placeholder="Contraseña nueva">
+  <!-- MODAL: GESTIÓN DE PERFIL (YA DENTRO DE LA APP) -->
+  <dialog id="account-modal">
+    <h3>Cuenta y servidor</h3>
+    <div class="auth-server-pill">
+      <div>
+        <div>👤 Perfil: <strong id="acc-profile">—</strong></div>
+        <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">🌐 Servidor: <span id="acc-server">—</span></div>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+      <button id="acc-sync-btn" class="primary">☁ Sincronizar ahora</button>
+      <button id="acc-new-profile-btn">+ Crear otro perfil en este servidor</button>
+      <button id="acc-switch-btn">⇄ Cambiar de perfil / Cerrar sesión</button>
+      <button id="acc-wipe-btn" class="danger">🗑 Limpiar PC (borrar claves y PDFs locales)</button>
+    </div>
     <div class="modal-row">
       <div class="modal-right">
-        <button id="np-cancel">Cancelar</button>
-        <button class="primary" id="np-create">Crear perfil</button>
+        <button id="acc-close">Cerrar</button>
       </div>
     </div>
   </dialog>
@@ -939,7 +1147,6 @@
     const pcMQ = window.matchMedia('(min-width: 768px)');
     const isMobile = () => !pcMQ.matches;
 
-    // --- Referencias DOM ---
     const sidebar = document.getElementById('sidebar');
     const rail = document.getElementById('sidebar-rail');
     const resizeHandle = document.getElementById('resize-handle');
@@ -955,66 +1162,80 @@
     const mPageInput = document.getElementById('m-page-input');
     const mPageTotal = document.getElementById('m-page-total');
     const toast = document.getElementById('toast');
+    const authOverlay = document.getElementById('auth-overlay');
+    const authError = document.getElementById('auth-error');
 
-    // --- Estado en memoria (solo se carga 1 PDF activo en RAM) ---
     let state = {
       sesiones: [],
-      progreso: {}, // { [docName]: { pagina, marcadores: [{page, label}], updatedAt } }
-      notas: [],    // [{ id, doc, pagina, tipo, color, texto, rect, deleted, updatedAt }]
+      progreso: {},
+      notas: [],
       activeSessionId: null,
       activeDocName: null,
       collapsedFolders: {}
     };
 
-    let activePdf = null; // { name, pdfDoc, numPages, currentPage, zoom, baseWidth, baseHeight }
+    let activePdf = null;
     let renderToken = 0;
     let observer = null;
     let renderedPages = new Map();
     const MAX_RENDERED_PAGES = 12;
 
-    // Interfaz y herramientas
     let activePane = 'pane-sesiones';
     let hlMode = false;
     let selectedColor = COLORES[0].id;
     let notesScope = 'current';
     let notesColorFilter = 'all';
     let editingNoteCtx = null;
+    let fsModalCtx = null;
+    let draggedSessionId = null;
+    let isDraggingSession = false;
 
-    // AutoCAD sidebar permisivo
     let sidebarPinned = false;
-    let sidebarOpen = false;
-    let sidebarWidth = 330;
-    let savedNormalWidth = 330;
+    let sidebarWidth = 340;
+    let savedNormalWidth = 340;
     let isExpandedWidth = false;
     let isResizing = false;
     let closeSidebarTimer = null;
 
-    // Móvil auto-ocultar
     let uiVisible = true;
     let ignoreScrollUntil = 0;
     let lastScrollTop = 0;
     let touchStartX = 0, touchStartY = 0, touchMoved = false, wasMultiTouch = false, lastTouchActionAt = 0;
     let scrollDetectTimer = null;
 
-    // Tema visual
+    let pendingServerCode = '';
+
     const temas = ['', 'sepia', 'dark'];
     let temaIdx = Number(localStorage.getItem('lector_tema') || 0);
     pagesContainer.className = temas[temaIdx];
 
     // =========================================================
-    // CONFIGURACIÓN DE PERFIL Y STORAGE
+    // CONFIGURACIÓN DE ACCESO, PERFIL Y STORAGE
     // =========================================================
     function isGuest() { return sessionStorage.getItem('sync_guest') === '1'; }
-    function getStore() { return isGuest() ? sessionStorage : localStorage; }
+    function isLocalOnly() { return getStore().getItem('sync_mode') === 'local'; }
+    function getStore() {
+      if (sessionStorage.getItem('sync_guest') === '1' || sessionStorage.getItem('sync_mode') === 'local') {
+        return sessionStorage;
+      }
+      return localStorage;
+    }
 
     function getAuth() {
       const s = getStore();
       return {
-        code: s.getItem('sync_code') || 'tfg',
-        perfil: s.getItem('sync_perfil') || 'Nik',
+        mode: s.getItem('sync_mode') || '',
+        code: s.getItem('sync_code') || '',
+        perfil: s.getItem('sync_perfil') || '',
         pin: s.getItem('sync_pin') || '',
-        guest: isGuest()
+        guest: sessionStorage.getItem('sync_guest') === '1'
       };
+    }
+
+    function hasActiveAuth() {
+      const a = getAuth();
+      if (a.mode === 'local' && a.perfil) return true;
+      return Boolean(resolverUrl(a.code) && a.perfil && a.pin);
     }
 
     function resolverUrl(code) {
@@ -1024,15 +1245,35 @@
       return SERVIDORES[c.toUpperCase()] || '';
     }
 
-    function stateKey() {
-      return 'lector_v3_state_' + getAuth().perfil.toLowerCase();
-    }
-    function uiPrefKey() {
-      return 'lector_v3_ui_' + getAuth().perfil.toLowerCase();
-    }
+    function stateKey() { return 'lector_v3_state_' + (getAuth().perfil || 'local').toLowerCase(); }
+    function uiPrefKey() { return 'lector_v3_ui_' + (getAuth().perfil || 'local').toLowerCase(); }
 
     function saveState() {
+      if (!getAuth().perfil) return;
       getStore().setItem(stateKey(), JSON.stringify(state));
+    }
+
+    function crearSesionesPorDefecto(ts = 0) {
+      return [
+        { id: 'ses_tfg_gen', carpeta: 'TFG', sesion: 'General', pdfs: [], deleted: false, updatedAt: ts, pinned: false, lastUsedAt: ts, folderPinned: false },
+        { id: 'ses_est_calc', carpeta: 'Estructuras', sesion: 'Cálculos', pdfs: [], deleted: false, updatedAt: ts, pinned: false, lastUsedAt: ts, folderPinned: false },
+        { id: 'ses_est_norm', carpeta: 'Estructuras', sesion: 'Normativa', pdfs: [], deleted: false, updatedAt: ts, pinned: false, lastUsedAt: ts, folderPinned: false }
+      ];
+    }
+
+    function normalizarSesion(s) {
+      const upd = Number(s.updatedAt) || 0;
+      return {
+        id: String(s.id),
+        carpeta: String(s.carpeta || 'General'),
+        sesion: String(s.sesion || 'Principal'),
+        pdfs: Array.isArray(s.pdfs) ? s.pdfs : [],
+        deleted: Boolean(s.deleted),
+        updatedAt: upd,
+        pinned: Boolean(s.pinned),
+        lastUsedAt: Number(s.lastUsedAt) || upd,
+        folderPinned: Boolean(s.folderPinned)
+      };
     }
 
     function loadState() {
@@ -1041,7 +1282,7 @@
         try {
           const parsed = JSON.parse(raw);
           state = {
-            sesiones: Array.isArray(parsed.sesiones) ? parsed.sesiones : [],
+            sesiones: Array.isArray(parsed.sesiones) ? parsed.sesiones.map(normalizarSesion) : [],
             progreso: parsed.progreso || {},
             notas: Array.isArray(parsed.notas) ? parsed.notas : [],
             activeSessionId: parsed.activeSessionId || null,
@@ -1050,14 +1291,8 @@
           };
         } catch (_) {}
       } else {
-        // Estructura inicial de ejemplo lista para usar
-        const now = Date.now();
         state = {
-          sesiones: [
-            { id: 'ses_tfg_gen', carpeta: 'TFG', sesion: 'General', pdfs: [], deleted: false, updatedAt: now },
-            { id: 'ses_est_calc', carpeta: 'Estructuras', sesion: 'Cálculos', pdfs: [], deleted: false, updatedAt: now },
-            { id: 'ses_est_norm', carpeta: 'Estructuras', sesion: 'Normativa', pdfs: [], deleted: false, updatedAt: now }
-          ],
+          sesiones: crearSesionesPorDefecto(0),
           progreso: {},
           notas: [],
           activeSessionId: 'ses_tfg_gen',
@@ -1068,7 +1303,7 @@
 
       const vivas = getActiveSessions();
       if (!vivas.length) {
-        const s = { id: uid('ses'), carpeta: 'TFG', sesion: 'General', pdfs: [], deleted: false, updatedAt: Date.now() };
+        const s = normalizarSesion({ id: uid('ses'), carpeta: 'General', sesion: 'Principal', pdfs: [], deleted: false, updatedAt: 0 });
         state.sesiones.push(s);
         state.activeSessionId = s.id;
       } else if (!vivas.some((s) => s.id === state.activeSessionId)) {
@@ -1081,9 +1316,13 @@
         const raw = localStorage.getItem(uiPrefKey());
         if (raw) {
           const p = JSON.parse(raw);
-          sidebarWidth = clamp(Number(p.width) || 330, 240, Math.floor(window.innerWidth * 0.8));
+          sidebarWidth = clamp(Number(p.width) || 340, 250, Math.floor(window.innerWidth * 0.8));
           savedNormalWidth = sidebarWidth;
           sidebarPinned = Boolean(p.pinned);
+        } else {
+          sidebarWidth = 340;
+          savedNormalWidth = 340;
+          sidebarPinned = false;
         }
       } catch (_) {}
       applySidebarWidth(sidebarWidth, false);
@@ -1095,23 +1334,243 @@
       localStorage.setItem(uiPrefKey(), JSON.stringify({ width: sidebarWidth, pinned: sidebarPinned }));
     }
 
-    function uid(prefix) {
-      return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
-    }
+    function uid(prefix) { return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7); }
     function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
-    function normalizeText(str) {
-      return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    }
+    function normalizeText(str) { return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
 
     function showToast(msg) {
       toast.textContent = msg;
       toast.classList.add('show');
       clearTimeout(showToast.t);
-      showToast.t = setTimeout(() => toast.classList.remove('show'), 2800);
+      showToast.t = setTimeout(() => toast.classList.remove('show'), 3200);
     }
 
     // =========================================================
-    // INDEXEDDB: BIBLIOTECA LOCAL ÚNICA (SIN DUPLICADOS)
+    // PANTALLA DE BIENVENIDA / LOGIN EN 2 PASOS
+    // =========================================================
+    function setAuthError(msg = '') {
+      authError.textContent = msg;
+      authError.classList.toggle('show', Boolean(msg));
+    }
+
+    function showAuthStep(stepNum) {
+      setAuthError('');
+      document.getElementById('auth-step-1').classList.toggle('active', stepNum === 1);
+      document.getElementById('auth-step-2').classList.toggle('active', stepNum === 2);
+      document.getElementById('pill-step-1').classList.toggle('active', stepNum === 1);
+      document.getElementById('pill-step-2').classList.toggle('active', stepNum === 2);
+      if (stepNum === 1) {
+        setTimeout(() => document.getElementById('aw-server').focus(), 40);
+      } else {
+        document.getElementById('aw-server-label').textContent = pendingServerCode.length > 26
+          ? pendingServerCode.slice(0, 26) + '...'
+          : pendingServerCode;
+        setTimeout(() => document.getElementById('aw-profile').focus(), 40);
+      }
+    }
+
+    function switchAuthTab(tab) {
+      setAuthError('');
+      const isLogin = tab === 'login';
+      document.getElementById('aw-tab-login').classList.toggle('active', isLogin);
+      document.getElementById('aw-tab-create').classList.toggle('active', !isLogin);
+      document.getElementById('aw-login-form').hidden = !isLogin;
+      document.getElementById('aw-create-form').hidden = isLogin;
+    }
+
+    function showAuthOverlay(options = {}) {
+      const params = new URLSearchParams(window.location.search);
+      const urlServer = params.get('s') || '';
+      const savedCode = options.serverCode || urlServer || getAuth().code || '';
+      pendingServerCode = savedCode;
+      document.getElementById('aw-server').value = savedCode;
+
+      if (options.prefillAdmin) {
+        document.getElementById('aw-admin-profile').value = options.prefillAdmin.perfil || '';
+        document.getElementById('aw-admin-pin').value = options.prefillAdmin.pin || '';
+      } else {
+        document.getElementById('aw-admin-profile').value = '';
+        document.getElementById('aw-admin-pin').value = '';
+      }
+
+      authOverlay.classList.add('show');
+      if (options.startTab === 'create' && resolverUrl(savedCode)) {
+        showAuthStep(2);
+        switchAuthTab('create');
+        setTimeout(() => document.getElementById('aw-new-profile').focus(), 50);
+      } else if (options.startStep === 2 && resolverUrl(savedCode)) {
+        showAuthStep(2);
+        switchAuthTab('login');
+      } else {
+        showAuthStep(1);
+      }
+    }
+
+    function hideAuthOverlay() {
+      authOverlay.classList.remove('show');
+      setAuthError('');
+    }
+
+    function guardarSesionAuth(code, perfil, pin, guest, mode = 'cloud') {
+      sessionStorage.removeItem('sync_guest');
+      sessionStorage.removeItem('sync_mode');
+      sessionStorage.removeItem('sync_code');
+      sessionStorage.removeItem('sync_perfil');
+      sessionStorage.removeItem('sync_pin');
+
+      if (guest || mode === 'local') {
+        if (guest) sessionStorage.setItem('sync_guest', '1');
+        sessionStorage.setItem('sync_mode', mode);
+        sessionStorage.setItem('sync_code', code);
+        sessionStorage.setItem('sync_perfil', perfil);
+        sessionStorage.setItem('sync_pin', pin);
+      } else {
+        localStorage.setItem('sync_mode', mode);
+        localStorage.setItem('sync_code', code);
+        localStorage.setItem('sync_perfil', perfil);
+        localStorage.setItem('sync_pin', pin);
+      }
+    }
+
+    function cerrarSesionLocal(soloCerrar = true) {
+      sessionStorage.removeItem('sync_guest');
+      sessionStorage.removeItem('sync_mode');
+      sessionStorage.removeItem('sync_code');
+      sessionStorage.removeItem('sync_perfil');
+      sessionStorage.removeItem('sync_pin');
+      if (soloCerrar) {
+        const lastCode = localStorage.getItem('sync_code') || '';
+        localStorage.removeItem('sync_mode');
+        localStorage.removeItem('sync_pin');
+        localStorage.removeItem('sync_perfil');
+        // Conservamos sync_code para comodidad, pero la pantalla pide/confirma el servidor igual
+        showAuthOverlay({ serverCode: lastCode, startStep: 1 });
+      }
+    }
+
+    document.getElementById('aw-next-btn').addEventListener('click', () => {
+      const val = document.getElementById('aw-server').value.trim();
+      if (!val) { setAuthError('Escribe la clave de servidor (por ejemplo: tfg) o pega una URL /exec.'); return; }
+      if (!resolverUrl(val)) {
+        setAuthError('Clave de servidor no reconocida. Si usas tu hoja personal escribe "tfg" o pega la URL completa que termina en /exec.');
+        return;
+      }
+      pendingServerCode = val;
+      showAuthStep(2);
+    });
+
+    document.getElementById('aw-server').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('aw-next-btn').click();
+    });
+
+    document.getElementById('aw-change-server').addEventListener('click', () => showAuthStep(1));
+    document.getElementById('aw-tab-login').addEventListener('click', () => switchAuthTab('login'));
+    document.getElementById('aw-tab-create').addEventListener('click', () => switchAuthTab('create'));
+
+    document.getElementById('aw-local-only').addEventListener('click', async () => {
+      guardarSesionAuth('', 'Local', '', false, 'local');
+      hideAuthOverlay();
+      await inicializarPerfil(false);
+      showToast('Modo solo local activo (sin sincronización)');
+    });
+
+    async function ejecutarLogin(code, perfil, pin, guest) {
+      const url = resolverUrl(code);
+      if (!url) throw new Error('Servidor inválido.');
+      if (!perfil || !pin) throw new Error('Rellena tu nombre de perfil y tu contraseña.');
+
+      const res = await fetch(`${url}?perfil=${encodeURIComponent(perfil)}&pin=${encodeURIComponent(pin)}`);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Perfil o contraseña incorrectos');
+
+      if (!data.apiVersion || data.apiVersion < 4) {
+        throw new Error('Tu URL de Apps Script sigue en la versión antigua. Actualiza el código y publica una Nueva versión en Gestionar implementaciones.');
+      }
+
+      guardarSesionAuth(code, data.perfil || perfil, pin, guest, 'cloud');
+      loadState();
+
+      if (Array.isArray(data.sesiones) && data.sesiones.length > 0) {
+        state.sesiones = data.sesiones.map(normalizarSesion);
+      } else if (state.sesiones.length === 0) {
+        state.sesiones = crearSesionesPorDefecto(0);
+      }
+      if (data.progreso) state.progreso = data.progreso;
+      if (Array.isArray(data.notas)) state.notas = data.notas;
+      saveState();
+
+      hideAuthOverlay();
+      await inicializarPerfil(false);
+      if (data.apiVersion < 5) {
+        showToast(`Conectado (${perfil}). Nota: actualiza Apps Script a v5 para sincronizar fijados.`);
+      } else {
+        showToast(`☁ Bienvenido, ${data.perfil || perfil}`);
+      }
+    }
+
+    document.getElementById('aw-login-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('aw-login-btn');
+      const perfil = document.getElementById('aw-profile').value.trim();
+      const pin = document.getElementById('aw-pin').value.trim();
+      const guest = document.getElementById('aw-guest').checked;
+      setAuthError('');
+      btn.disabled = true;
+      btn.textContent = 'Comprobando...';
+      try {
+        await ejecutarLogin(pendingServerCode, perfil, pin, guest);
+      } catch (err) {
+        setAuthError(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar y sincronizar';
+      }
+    });
+
+    document.getElementById('aw-pin').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('aw-login-btn').click();
+    });
+
+    document.getElementById('aw-create-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('aw-create-btn');
+      const url = resolverUrl(pendingServerCode);
+      const nuevoNombre = document.getElementById('aw-new-profile').value.trim();
+      const nuevoPin = document.getElementById('aw-new-pin').value.trim();
+      const adminPerfil = document.getElementById('aw-admin-profile').value.trim();
+      const adminPin = document.getElementById('aw-admin-pin').value.trim();
+      const guest = document.getElementById('aw-new-guest').checked;
+
+      setAuthError('');
+      if (!nuevoNombre || !nuevoPin) { setAuthError('Indica el nombre y contraseña del nuevo perfil.'); return; }
+      if (!adminPerfil || !adminPin) { setAuthError('Indica el perfil administrador y su contraseña para autorizar el alta.'); return; }
+
+      btn.disabled = true;
+      btn.textContent = 'Creando perfil...';
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'create_profile',
+            adminPerfil,
+            adminPin,
+            perfil: nuevoNombre,
+            pin: nuevoPin
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'No se pudo crear el perfil');
+        await ejecutarLogin(pendingServerCode, nuevoNombre, nuevoPin, guest);
+      } catch (err) {
+        setAuthError(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Crear perfil y entrar';
+      }
+    });
+
+    // =========================================================
+    // INDEXEDDB: BIBLIOTECA LOCAL ÚNICA
     // =========================================================
     function openDB() {
       return new Promise((resolve, reject) => {
@@ -1125,7 +1584,7 @@
       });
     }
 
-    const memoryBlobs = new Map(); // usado en modo invitado
+    const memoryBlobs = new Map();
 
     async function saveBlobLocal(name, blob) {
       memoryBlobs.set(name, blob);
@@ -1191,44 +1650,37 @@
     }
 
     // =========================================================
-    // SIDEBAR ESTILO AUTOCAD PERMISIVO + REDIMENSIONABLE
+    // SIDEBAR ESTILO AUTOCAD PERMISIVO
     // =========================================================
     function isSidebarInputFocused() {
       const el = document.activeElement;
       return Boolean(el && sidebar.contains(el) && ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
     }
-
-    function anyModalOpen() {
-      return [...document.querySelectorAll('dialog')].some((d) => d.open);
-    }
+    function anyModalOpen() { return [...document.querySelectorAll('dialog')].some((d) => d.open); }
 
     function openSidebar(paneId = null) {
       clearTimeout(closeSidebarTimer);
       if (paneId) switchPane(paneId);
-      sidebarOpen = true;
       document.body.classList.add('sidebar-open');
     }
 
     function closeSidebarNow() {
       clearTimeout(closeSidebarTimer);
       if (sidebarPinned && !isMobile()) return;
-      sidebarOpen = false;
       document.body.classList.remove('sidebar-open');
     }
 
     function scheduleCloseSidebar(delay = 550) {
       clearTimeout(closeSidebarTimer);
-      if (isMobile() || sidebarPinned || isResizing || isSidebarInputFocused() || anyModalOpen()) return;
+      if (isMobile() || sidebarPinned || isResizing || isDraggingSession || isSidebarInputFocused() || anyModalOpen()) return;
       closeSidebarTimer = setTimeout(() => {
-        if (!isResizing && !sidebarPinned && !isSidebarInputFocused() && !anyModalOpen()) {
-          closeSidebarNow();
-        }
+        if (!isResizing && !isDraggingSession && !sidebarPinned && !isSidebarInputFocused() && !anyModalOpen()) closeSidebarNow();
       }, delay);
     }
 
     function applySidebarWidth(w, persist = true) {
       const maxW = Math.max(320, Math.floor(window.innerWidth * 0.8));
-      sidebarWidth = clamp(Math.round(w), 240, maxW);
+      sidebarWidth = clamp(Math.round(w), 250, maxW);
       document.documentElement.style.setProperty('--sidebar-w', sidebarWidth + 'px');
       if (persist) saveUiPrefs();
     }
@@ -1253,18 +1705,14 @@
       document.querySelectorAll('.rail-btn[data-pane]').forEach((b) => b.classList.toggle('active', b.dataset.pane === paneId));
     }
 
-    // Hover permisivo en PC
     rail.addEventListener('mouseenter', () => { if (!isMobile()) openSidebar(); });
     rail.addEventListener('mouseleave', () => { if (!isMobile()) scheduleCloseSidebar(550); });
     sidebar.addEventListener('mouseenter', () => { if (!isMobile()) clearTimeout(closeSidebarTimer); });
     sidebar.addEventListener('mouseleave', () => { if (!isMobile()) scheduleCloseSidebar(550); });
     sidebar.addEventListener('focusout', () => {
-      if (!isMobile() && !sidebar.matches(':hover') && !rail.matches(':hover')) {
-        scheduleCloseSidebar(650);
-      }
+      if (!isMobile() && !sidebar.matches(':hover') && !rail.matches(':hover')) scheduleCloseSidebar(650);
     });
 
-    // Arrastre de redimensión bloqueado (nunca cierra al alejar el ratón)
     resizeHandle.addEventListener('pointerdown', (e) => {
       if (isMobile()) return;
       e.preventDefault();
@@ -1276,8 +1724,7 @@
 
     resizeHandle.addEventListener('pointermove', (e) => {
       if (!isResizing) return;
-      const railOffset = sidebarPinned ? 44 : 44;
-      const newW = e.clientX - railOffset;
+      const newW = e.clientX - 44;
       isExpandedWidth = false;
       savedNormalWidth = newW;
       applySidebarWidth(newW, false);
@@ -1299,7 +1746,7 @@
         applySidebarWidth(Math.min(680, window.innerWidth * 0.62));
         isExpandedWidth = true;
       } else {
-        applySidebarWidth(savedNormalWidth || 330);
+        applySidebarWidth(savedNormalWidth || 340);
         isExpandedWidth = false;
       }
       if (sidebarPinned && activePdf) reconstruirScroll(activePdf.currentPage);
@@ -1312,32 +1759,180 @@
     });
     mobileBackdrop.addEventListener('click', closeSidebarNow);
     document.getElementById('mobile-menu-btn').addEventListener('click', () => openSidebar());
-
     document.querySelectorAll('.sb-tab, .rail-btn[data-pane]').forEach((btn) => {
       btn.addEventListener('click', () => openSidebar(btn.dataset.pane));
     });
 
     // =========================================================
-    // CARPETAS, SESIONES Y PESTAÑAS
+    // CARPETAS Y SESIONES: FIJADO, ÚLTIMO USO, EDICIÓN Y DRAG & DROP
     // =========================================================
-    function getActiveSessions() {
-      return state.sesiones.filter((s) => !s.deleted);
+    function getActiveSessions() { return state.sesiones.filter((s) => !s.deleted); }
+    function getCurrentSession() { return getActiveSessions().find((s) => s.id === state.activeSessionId) || getActiveSessions()[0] || null; }
+    function getUniqueFolders() {
+      return [...new Set(getActiveSessions().map((s) => s.carpeta || 'General'))].sort((a, b) => a.localeCompare(b));
     }
-
-    function getCurrentSession() {
-      return getActiveSessions().find((s) => s.id === state.activeSessionId) || getActiveSessions()[0] || null;
+    function isFolderPinned(folderName) {
+      return getActiveSessions().some((s) => (s.carpeta || 'General') === folderName && Boolean(s.folderPinned));
     }
 
     function getDocProgress(docName) {
-      if (!state.progreso[docName]) {
-        state.progreso[docName] = { pagina: 1, marcadores: [], updatedAt: 0 };
-      }
+      if (!state.progreso[docName]) state.progreso[docName] = { pagina: 1, marcadores: [], updatedAt: 0 };
       return state.progreso[docName];
     }
+
+    function toggleFolderPin(folderName) {
+      const nextPin = !isFolderPinned(folderName);
+      const now = Date.now();
+      getActiveSessions().forEach((s) => {
+        if ((s.carpeta || 'General') === folderName) {
+          s.folderPinned = nextPin;
+          s.updatedAt = now;
+        }
+      });
+      saveState();
+      renderFoldersTree();
+      showToast(nextPin ? `📌 Carpeta "${folderName}" fijada arriba` : `Carpeta "${folderName}" desfijada`);
+    }
+
+    function toggleSessionPin(sesId) {
+      const ses = state.sesiones.find((s) => s.id === sesId);
+      if (!ses) return;
+      ses.pinned = !ses.pinned;
+      ses.updatedAt = Date.now();
+      saveState();
+      renderFoldersTree();
+      showToast(ses.pinned ? `📌 Sesión "${ses.sesion}" fijada arriba` : `Sesión "${ses.sesion}" desfijada`);
+    }
+
+    function moveSessionToFolder(sesId, targetFolder) {
+      const ses = state.sesiones.find((s) => s.id === sesId && !s.deleted);
+      if (!ses) return;
+      const dest = (targetFolder || 'General').trim();
+      if ((ses.carpeta || 'General') === dest) return;
+      const now = Date.now();
+      ses.carpeta = dest;
+      ses.folderPinned = isFolderPinned(dest);
+      ses.lastUsedAt = now;
+      ses.updatedAt = now;
+      state.collapsedFolders[dest] = false;
+      saveState();
+      renderFoldersTree();
+      showToast(`"${ses.sesion}" movida a "${dest}"`);
+    }
+
+    function abrirModalCarpetaSesion(ctx) {
+      fsModalCtx = ctx;
+      const modal = document.getElementById('fs-modal');
+      const title = document.getElementById('fs-modal-title');
+      const fWrap = document.getElementById('fs-folder-wrap');
+      const sWrap = document.getElementById('fs-session-wrap');
+      const fIn = document.getElementById('fs-folder-input');
+      const sIn = document.getElementById('fs-session-input');
+      const dl = document.getElementById('fs-folders-datalist');
+
+      dl.innerHTML = '';
+      getUniqueFolders().forEach((f) => {
+        const opt = document.createElement('option');
+        opt.value = f;
+        dl.appendChild(opt);
+      });
+
+      if (ctx.mode === 'rename-folder') {
+        title.textContent = 'Renombrar carpeta';
+        fWrap.hidden = false;
+        sWrap.hidden = true;
+        fIn.value = ctx.oldFolder;
+        sIn.value = '';
+      } else if (ctx.mode === 'edit-session') {
+        title.textContent = 'Editar o mover sesión';
+        fWrap.hidden = false;
+        sWrap.hidden = false;
+        fIn.value = ctx.session.carpeta;
+        sIn.value = ctx.session.sesion;
+      } else {
+        title.textContent = ctx.defaultFolder ? `Nueva sesión en "${ctx.defaultFolder}"` : 'Nueva carpeta y sesión';
+        fWrap.hidden = false;
+        sWrap.hidden = false;
+        fIn.value = ctx.defaultFolder || '';
+        sIn.value = '';
+      }
+
+      modal.showModal();
+      setTimeout(() => (ctx.mode === 'new-session' && ctx.defaultFolder ? sIn : fIn).focus(), 40);
+    }
+
+    document.getElementById('fs-cancel').addEventListener('click', () => document.getElementById('fs-modal').close());
+    document.getElementById('fs-save').addEventListener('click', () => {
+      if (!fsModalCtx) return;
+      const carpeta = document.getElementById('fs-folder-input').value.trim();
+      const sesion = document.getElementById('fs-session-input').value.trim();
+      const now = Date.now();
+
+      if (!carpeta) { showToast('Escribe un nombre para la carpeta'); return; }
+
+      if (fsModalCtx.mode === 'rename-folder') {
+        const oldName = fsModalCtx.oldFolder;
+        if (oldName !== carpeta) {
+          const wasPinned = isFolderPinned(oldName);
+          getActiveSessions().forEach((s) => {
+            if ((s.carpeta || 'General') === oldName) {
+              s.carpeta = carpeta;
+              if (wasPinned) s.folderPinned = true;
+              s.updatedAt = now;
+            }
+          });
+          if (oldName in state.collapsedFolders) {
+            state.collapsedFolders[carpeta] = state.collapsedFolders[oldName];
+            delete state.collapsedFolders[oldName];
+          }
+          saveState();
+          renderFoldersTree();
+          showToast(`Carpeta renombrada a "${carpeta}"`);
+        }
+      } else if (fsModalCtx.mode === 'edit-session') {
+        if (!sesion) { showToast('Escribe un nombre para la sesión'); return; }
+        const oldFolder = fsModalCtx.session.carpeta;
+        fsModalCtx.session.carpeta = carpeta;
+        fsModalCtx.session.sesion = sesion;
+        if (oldFolder !== carpeta) {
+          fsModalCtx.session.folderPinned = isFolderPinned(carpeta);
+        }
+        fsModalCtx.session.lastUsedAt = now;
+        fsModalCtx.session.updatedAt = now;
+        state.collapsedFolders[carpeta] = false;
+        saveState();
+        renderFoldersTree();
+        showToast(`Sesión actualizada: ${carpeta} › ${sesion}`);
+      } else {
+        if (!sesion) { showToast('Escribe un nombre para la sesión'); return; }
+        const nueva = normalizarSesion({
+          id: uid('ses'),
+          carpeta,
+          sesion,
+          pdfs: [],
+          deleted: false,
+          updatedAt: now,
+          lastUsedAt: now,
+          pinned: false,
+          folderPinned: isFolderPinned(carpeta)
+        });
+        state.sesiones.push(nueva);
+        state.collapsedFolders[carpeta] = false;
+        saveState();
+        seleccionarSesion(nueva.id, false);
+        showToast(`Creada: ${carpeta} › ${sesion}`);
+      }
+
+      document.getElementById('fs-modal').close();
+    });
 
     function renderFoldersTree() {
       const tree = document.getElementById('folders-tree');
       tree.innerHTML = '';
+      const rawQuery = document.getElementById('folders-search').value.trim();
+      const q = normalizeText(rawQuery);
+      document.getElementById('folders-search-clear').classList.toggle('show', rawQuery.length > 0);
+
       const sessions = getActiveSessions();
       const grouped = new Map();
 
@@ -1347,33 +1942,123 @@
         grouped.get(f).push(s);
       });
 
-      [...grouped.keys()].sort((a, b) => a.localeCompare(b)).forEach((folderName) => {
-        const list = grouped.get(folderName);
+      // Ordenar carpetas: primero fijadas, luego último uso descendente, luego alfabético
+      const sortedFolders = [...grouped.keys()].sort((a, b) => {
+        const listA = grouped.get(a);
+        const listB = grouped.get(b);
+        const pinA = listA.some((s) => s.folderPinned) ? 1 : 0;
+        const pinB = listB.some((s) => s.folderPinned) ? 1 : 0;
+        if (pinA !== pinB) return pinB - pinA;
+
+        const recA = Math.max(...listA.map((s) => Number(s.lastUsedAt || s.updatedAt || 0)));
+        const recB = Math.max(...listB.map((s) => Number(s.lastUsedAt || s.updatedAt || 0)));
+        if (recA !== recB) return recB - recA;
+
+        return a.localeCompare(b);
+      });
+
+      let visibleCount = 0;
+
+      sortedFolders.forEach((folderName) => {
+        const allInFolder = grouped.get(folderName);
+        const pinnedFolder = allInFolder.some((s) => s.folderPinned);
+        const folderMatches = q && normalizeText(folderName).includes(q);
+        const filteredSessions = (!q || folderMatches)
+          ? allInFolder.slice()
+          : allInFolder.filter((s) =>
+              normalizeText(s.sesion).includes(q) ||
+              (s.pdfs || []).some((pdf) => normalizeText(pdf).includes(q))
+            );
+
+        if (!filteredSessions.length) return;
+        visibleCount++;
+
+        // Ordenar sesiones dentro de la carpeta: primero fijadas, luego último uso descendente, luego alfabético
+        filteredSessions.sort((a, b) => {
+          const pA = a.pinned ? 1 : 0;
+          const pB = b.pinned ? 1 : 0;
+          if (pA !== pB) return pB - pA;
+          const rA = Number(a.lastUsedAt || a.updatedAt || 0);
+          const rB = Number(b.lastUsedAt || b.updatedAt || 0);
+          if (rA !== rB) return rB - rA;
+          return a.sesion.localeCompare(b.sesion);
+        });
+
+        const isCollapsed = q ? false : Boolean(state.collapsedFolders[folderName]);
         const card = document.createElement('div');
-        card.className = 'folder-card' + (state.collapsedFolders[folderName] ? ' collapsed' : '');
+        card.className = 'folder-card'
+          + (isCollapsed ? ' collapsed' : '')
+          + (pinnedFolder ? ' folder-pinned' : '');
+        card.dataset.folder = folderName;
+
+        // Drop zone para arrastrar sesiones a esta carpeta
+        card.addEventListener('dragover', (e) => {
+          if (!draggedSessionId) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          card.classList.add('drag-over');
+        });
+        card.addEventListener('dragleave', (e) => {
+          if (!card.contains(e.relatedTarget)) card.classList.remove('drag-over');
+        });
+        card.addEventListener('drop', (e) => {
+          e.preventDefault();
+          card.classList.remove('drag-over');
+          const id = draggedSessionId || e.dataTransfer.getData('text/plain');
+          if (id) moveSessionToFolder(id, folderName);
+          draggedSessionId = null;
+          isDraggingSession = false;
+        });
 
         const head = document.createElement('div');
         head.className = 'folder-head';
 
         const left = document.createElement('div');
         left.className = 'folder-title';
-        const arrow = state.collapsedFolders[folderName] ? '▸' : '▾';
-        left.innerHTML = `<span>${arrow} 📁</span>`;
+        const arrow = isCollapsed ? '▸' : '▾';
+        const iconSpan = document.createElement('span');
+        iconSpan.textContent = `${arrow} 📁`;
         const fname = document.createElement('span');
+        fname.className = 'folder-name-text';
         fname.textContent = folderName;
-        left.appendChild(fname);
+        fname.title = folderName;
+        left.append(iconSpan, fname);
 
-        const addSesBtn = document.createElement('button');
-        addSesBtn.className = 'sm';
-        addSesBtn.textContent = '+';
-        addSesBtn.title = `Nueva sesión en ${folderName}`;
-        addSesBtn.addEventListener('click', (e) => {
+        // Botones de carpeta: Fijar | Editar nombre | + Nueva sesión
+        const actions = document.createElement('div');
+        actions.className = 'folder-actions';
+
+        const pinFolderBtn = document.createElement('button');
+        pinFolderBtn.className = 'mini-icon-btn' + (pinnedFolder ? ' pinned' : '');
+        pinFolderBtn.textContent = '📌';
+        pinFolderBtn.title = pinnedFolder ? 'Desfijar carpeta' : 'Fijar carpeta arriba';
+        pinFolderBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          crearSesionPrompt(folderName);
+          toggleFolderPin(folderName);
         });
 
-        head.append(left, addSesBtn);
+        const editFolderBtn = document.createElement('button');
+        editFolderBtn.className = 'mini-icon-btn';
+        editFolderBtn.textContent = '✎';
+        editFolderBtn.title = `Renombrar carpeta "${folderName}"`;
+        editFolderBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          abrirModalCarpetaSesion({ mode: 'rename-folder', oldFolder: folderName });
+        });
+
+        const addSesBtn = document.createElement('button');
+        addSesBtn.className = 'mini-icon-btn';
+        addSesBtn.textContent = '+';
+        addSesBtn.title = `Nueva sesión en "${folderName}"`;
+        addSesBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          abrirModalCarpetaSesion({ mode: 'new-session', defaultFolder: folderName });
+        });
+
+        actions.append(pinFolderBtn, editFolderBtn, addSesBtn);
+        head.append(left, actions);
         head.addEventListener('click', () => {
+          if (q) return;
           state.collapsedFolders[folderName] = !state.collapsedFolders[folderName];
           saveState();
           renderFoldersTree();
@@ -1382,27 +2067,62 @@
         const children = document.createElement('div');
         children.className = 'folder-children';
 
-        list.forEach((ses) => {
+        filteredSessions.forEach((ses) => {
           const row = document.createElement('div');
-          row.className = 'session-row' + (ses.id === state.activeSessionId ? ' active' : '');
+          row.className = 'session-row'
+            + (ses.id === state.activeSessionId ? ' active' : '')
+            + (ses.pinned ? ' session-pinned' : '');
+          row.draggable = true;
+          row.title = `Arrastra para mover a otra carpeta · ${ses.carpeta} › ${ses.sesion}`;
+
+          row.addEventListener('dragstart', (e) => {
+            if (e.target.closest('button')) { e.preventDefault(); return; }
+            draggedSessionId = ses.id;
+            isDraggingSession = true;
+            clearTimeout(closeSidebarTimer);
+            row.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', ses.id);
+          });
+          row.addEventListener('dragend', () => {
+            row.classList.remove('dragging');
+            document.querySelectorAll('.folder-card.drag-over').forEach((el) => el.classList.remove('drag-over'));
+            draggedSessionId = null;
+            isDraggingSession = false;
+          });
 
           const label = document.createElement('span');
+          label.className = 'session-name';
           label.textContent = '🗂 ' + ses.sesion;
-          label.style.overflow = 'hidden';
-          label.style.textOverflow = 'ellipsis';
-          label.style.whiteSpace = 'nowrap';
 
           const right = document.createElement('div');
-          right.style.display = 'flex';
-          right.style.alignItems = 'center';
-          right.style.gap = '4px';
+          right.className = 'session-right';
 
           const count = document.createElement('span');
           count.className = 'session-meta';
-          count.textContent = `${ses.pdfs.length} PDF`;
+          count.textContent = `${ses.pdfs.length}`;
+          count.title = `${ses.pdfs.length} PDFs en esta sesión`;
+
+          const pinSesBtn = document.createElement('button');
+          pinSesBtn.className = 'mini-icon-btn' + (ses.pinned ? ' pinned' : '');
+          pinSesBtn.textContent = '📌';
+          pinSesBtn.title = ses.pinned ? 'Desfijar sesión' : 'Fijar sesión arriba';
+          pinSesBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleSessionPin(ses.id);
+          });
+
+          const editSesBtn = document.createElement('button');
+          editSesBtn.className = 'mini-icon-btn';
+          editSesBtn.textContent = '✎';
+          editSesBtn.title = 'Renombrar o mover sesión';
+          editSesBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            abrirModalCarpetaSesion({ mode: 'edit-session', session: ses });
+          });
 
           const del = document.createElement('button');
-          del.className = 'tab-close';
+          del.className = 'mini-icon-btn';
           del.textContent = '×';
           del.title = 'Eliminar sesión';
           del.addEventListener('click', (e) => {
@@ -1410,15 +2130,19 @@
             eliminarSesion(ses.id);
           });
 
-          right.append(count, del);
+          right.append(count, pinSesBtn, editSesBtn, del);
           row.append(label, right);
-          row.addEventListener('click', () => seleccionarSesion(ses.id));
+          row.addEventListener('click', () => seleccionarSesion(ses.id, true));
           children.appendChild(row);
         });
 
         card.append(head, children);
         tree.appendChild(card);
       });
+
+      if (visibleCount === 0) {
+        tree.innerHTML = '<div class="empty-mini">Sin carpetas, sesiones ni PDFs que coincidan.</div>';
+      }
 
       const cur = getCurrentSession();
       const info = document.getElementById('session-pdfs-info');
@@ -1429,44 +2153,16 @@
       }
     }
 
-    function crearSesionPrompt(defaultFolder = null) {
-      const cur = getCurrentSession();
-      const carpeta = (defaultFolder || prompt('Nombre de la carpeta (ej: TFG, Estructuras):', cur ? cur.carpeta : 'TFG') || '').trim();
-      if (!carpeta) return;
-      const sesion = (prompt(`Nombre de la nueva sesión dentro de "${carpeta}" (ej: Cálculos, Normativa):`, '') || '').trim();
-      if (!sesion) return;
-
-      const nueva = {
-        id: uid('ses'),
-        carpeta,
-        sesion,
-        pdfs: [],
-        deleted: false,
-        updatedAt: Date.now()
-      };
-      state.sesiones.push(nueva);
-      state.collapsedFolders[carpeta] = false;
-      saveState();
-      seleccionarSesion(nueva.id);
-      showToast(`Sesión "${carpeta} › ${sesion}" creada`);
-    }
-
     function eliminarSesion(sesId) {
       const vivas = getActiveSessions();
-      if (vivas.length <= 1) {
-        showToast('Debe quedar al menos una sesión activa');
-        return;
-      }
+      if (vivas.length <= 1) { showToast('Debe quedar al menos una sesión activa'); return; }
       const target = state.sesiones.find((s) => s.id === sesId);
       if (!target || !confirm(`¿Eliminar la sesión "${target.carpeta} › ${target.sesion}"?\n(Las notas de sus PDFs NO se borran)`)) return;
       target.deleted = true;
       target.updatedAt = Date.now();
       saveState();
-      if (state.activeSessionId === sesId) {
-        seleccionarSesion(getActiveSessions()[0].id);
-      } else {
-        renderFoldersTree();
-      }
+      if (state.activeSessionId === sesId) seleccionarSesion(getActiveSessions()[0].id, false);
+      else renderFoldersTree();
     }
 
     async function liberarPdfEnMemoria() {
@@ -1480,19 +2176,22 @@
       activePdf = null;
     }
 
-    async function seleccionarSesion(sesId) {
+    async function seleccionarSesion(sesId, markUsed = true) {
       state.activeSessionId = sesId;
+      const sesObj = state.sesiones.find((s) => s.id === sesId);
+      if (sesObj && markUsed) {
+        const now = Date.now();
+        sesObj.lastUsedAt = now;
+        sesObj.updatedAt = now;
+      }
       await liberarPdfEnMemoria();
       const ses = getCurrentSession();
       state.activeDocName = (ses && ses.pdfs.length) ? ses.pdfs[0] : null;
       saveState();
       renderFoldersTree();
       await renderTabBar();
-      if (state.activeDocName) {
-        await abrirDocActivo(state.activeDocName);
-      } else {
-        mostrarEstadoVacio();
-      }
+      if (state.activeDocName) await abrirDocActivo(state.activeDocName);
+      else mostrarEstadoVacio();
       renderNotesPanel();
       renderBookmarksPanel();
     }
@@ -1508,9 +2207,7 @@
         const prog = getDocProgress(docName);
         const isMissing = !cached.has(docName);
         const item = document.createElement('div');
-        item.className = 'tab-item'
-          + (docName === state.activeDocName ? ' active' : '')
-          + (isMissing ? ' missing' : '');
+        item.className = 'tab-item' + (docName === state.activeDocName ? ' active' : '') + (isMissing ? ' missing' : '');
         item.title = isMissing ? `${docName} (falta cargar archivo en este dispositivo)` : docName;
 
         const nameSpan = document.createElement('span');
@@ -1547,11 +2244,13 @@
       if (blob) await saveBlobLocal(name, blob);
       const ses = getCurrentSession();
       if (!ses) return;
+      const now = Date.now();
       if (!ses.pdfs.includes(name)) {
         ses.pdfs.push(name);
-        ses.updatedAt = Date.now();
-        saveState();
       }
+      ses.lastUsedAt = now;
+      ses.updatedAt = now;
+      saveState();
       renderFoldersTree();
       await renderTabBar();
       if (activar) await abrirDocActivo(name);
@@ -1569,11 +2268,8 @@
       saveState();
       renderFoldersTree();
       await renderTabBar();
-      if (state.activeDocName) {
-        await abrirDocActivo(state.activeDocName);
-      } else {
-        mostrarEstadoVacio();
-      }
+      if (state.activeDocName) await abrirDocActivo(state.activeDocName);
+      else mostrarEstadoVacio();
       renderNotesPanel();
       renderBookmarksPanel();
     }
@@ -1590,7 +2286,7 @@
     }
 
     // =========================================================
-    // VISOR PDF (CARGA BAJO DEMANDA + SCROLL CONTINUO)
+    // VISOR PDF (SCROLL CONTINUO + CARGA BAJO DEMANDA)
     // =========================================================
     async function abrirDocActivo(docName, targetPage = null, flashNoteId = null) {
       state.activeDocName = docName;
@@ -1658,9 +2354,7 @@
 
     function calcularEscalaBase() {
       if (!activePdf) return 1;
-      if (isMobile()) {
-        return Math.max(viewer.clientWidth - 12, 260) / activePdf.baseWidth;
-      }
+      if (isMobile()) return Math.max(viewer.clientWidth - 12, 260) / activePdf.baseWidth;
       const wDisp = Math.min(Math.max(viewer.clientWidth - 48, 320), 960);
       const hDisp = Math.max(viewer.clientHeight - 36, 320);
       return Math.min(wDisp / activePdf.baseWidth, (hDisp / activePdf.baseHeight) * 1.15);
@@ -1697,9 +2391,7 @@
           if (entry.isIntersecting) {
             const slot = entry.target;
             const num = Number(slot.dataset.page);
-            if (slot.dataset.rendered === '0') {
-              renderizarSlot(slot, num, scale, myToken, flashNoteId);
-            }
+            if (slot.dataset.rendered === '0') renderizarSlot(slot, num, scale, myToken, flashNoteId);
           }
         });
       }, { root: viewer, rootMargin: '950px 0px' });
@@ -1789,11 +2481,7 @@
         if (flashNoteId) {
           setTimeout(() => {
             const box = slot.querySelector(`.hl-box[data-id="${flashNoteId}"]`);
-            if (box) {
-              box.classList.remove('flash');
-              void box.offsetWidth;
-              box.classList.add('flash');
-            }
+            if (box) { box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash'); }
           }, 300);
         }
       }
@@ -1835,7 +2523,7 @@
     }
 
     // =========================================================
-    // SUBRAYADOS, NOTAS Y BUSCADOR SIN TILDES
+    // SUBRAYADOS, NOTAS Y BUSCADOR
     // =========================================================
     function setHlMode(on) {
       hlMode = on;
@@ -1920,9 +2608,7 @@
     }
 
     function attachHighlightDrawHandlers(layer, pageNum) {
-      let drawing = false;
-      let startX = 0, startY = 0;
-      let draft = null;
+      let drawing = false, startX = 0, startY = 0, draft = null;
 
       layer.addEventListener('pointerdown', (e) => {
         if (!hlMode || !activePdf) return;
@@ -1945,12 +2631,10 @@
         const r = layer.getBoundingClientRect();
         const curX = clamp((e.clientX - r.left) / r.width, 0, 1);
         const curY = clamp((e.clientY - r.top) / r.height, 0, 1);
-        const x = Math.min(startX, curX), y = Math.min(startY, curY);
-        const w = Math.abs(curX - startX), h = Math.abs(curY - startY);
-        draft.style.left = (x * 100) + '%';
-        draft.style.top = (y * 100) + '%';
-        draft.style.width = (w * 100) + '%';
-        draft.style.height = (h * 100) + '%';
+        draft.style.left = (Math.min(startX, curX) * 100) + '%';
+        draft.style.top = (Math.min(startY, curY) * 100) + '%';
+        draft.style.width = (Math.abs(curX - startX) * 100) + '%';
+        draft.style.height = (Math.abs(curY - startY) * 100) + '%';
       });
 
       function endDraw(e) {
@@ -1970,12 +2654,7 @@
           doc: activePdf.name,
           pagina: pageNum,
           color: selectedColor,
-          rect: {
-            x: Number(x.toFixed(4)),
-            y: Number(y.toFixed(4)),
-            w: Number(w.toFixed(4)),
-            h: Number(h.toFixed(4))
-          }
+          rect: { x: Number(x.toFixed(4)), y: Number(y.toFixed(4)), w: Number(w.toFixed(4)), h: Number(h.toFixed(4)) }
         });
       }
 
@@ -1990,9 +2669,7 @@
       const textEl = document.getElementById('note-modal-text');
       const delBtn = document.getElementById('note-modal-delete');
 
-      let chosenColor = ctx.mode === 'edit' ? ctx.note.color : (ctx.color || selectedColor);
-      ctx._chosenColor = chosenColor;
-
+      ctx._chosenColor = ctx.mode === 'edit' ? ctx.note.color : (ctx.color || selectedColor);
       if (ctx.mode === 'edit') {
         title.textContent = `${ctx.note.tipo === 'subrayado' ? '🖍 Subrayado' : '📝 Nota'} · Pág. ${ctx.note.pagina}`;
         textEl.value = ctx.note.texto || '';
@@ -2034,10 +2711,7 @@
         saveState();
         refrescarCapaPagina(n.doc, n.pagina);
       } else {
-        if (editingNoteCtx.tipo === 'nota' && !texto) {
-          showToast('Escribe algo en la nota');
-          return;
-        }
+        if (editingNoteCtx.tipo === 'nota' && !texto) { showToast('Escribe algo en la nota'); return; }
         const nueva = {
           id: uid('not'),
           doc: editingNoteCtx.doc,
@@ -2074,7 +2748,9 @@
     function renderNotesPanel() {
       const list = document.getElementById('notes-list');
       list.innerHTML = '';
-      const q = normalizeText(document.getElementById('notes-search').value.trim());
+      const rawQ = document.getElementById('notes-search').value.trim();
+      const q = normalizeText(rawQ);
+      document.getElementById('notes-search-clear').classList.toggle('show', rawQ.length > 0);
 
       let items = state.notas.filter((n) => !n.deleted);
       if (notesScope === 'current') {
@@ -2084,9 +2760,7 @@
         }
         items = items.filter((n) => n.doc === state.activeDocName);
       }
-      if (notesColorFilter !== 'all') {
-        items = items.filter((n) => n.color === notesColorFilter);
-      }
+      if (notesColorFilter !== 'all') items = items.filter((n) => n.color === notesColorFilter);
       if (q) {
         items = items.filter((n) =>
           normalizeText(n.texto).includes(q) ||
@@ -2134,9 +2808,7 @@
 
         card.append(head, body, actions);
         card.addEventListener('click', async () => {
-          if (state.activeDocName !== n.doc) {
-            await agregarPdfASesion(n.doc, null, false);
-          }
+          if (state.activeDocName !== n.doc) await agregarPdfASesion(n.doc, null, false);
           await abrirDocActivo(n.doc, n.pagina, n.id);
           if (isMobile()) closeSidebarNow();
         });
@@ -2145,7 +2817,7 @@
     }
 
     // =========================================================
-    // MARCADORES DE PÁGINA
+    // MARCADORES
     // =========================================================
     function toggleBookmarkCurrentPage() {
       const docName = state.activeDocName;
@@ -2219,19 +2891,18 @@
       });
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-    }
-
     // =========================================================
-    // SINCRONIZACIÓN UNIFICADA CON GOOGLE APPS SCRIPT
+    // SINCRONIZACIÓN CON GOOGLE APPS SCRIPT
     // =========================================================
     async function sincronizar() {
       const auth = getAuth();
+      if (auth.mode === 'local') {
+        showToast('Estás en modo solo local. Cambia de perfil para conectar un servidor.');
+        return;
+      }
       const url = resolverUrl(auth.code);
       if (!url || !auth.perfil || !auth.pin) {
-        abrirConfig();
-        showToast('Introduce tu perfil y contraseña para sincronizar');
+        showAuthOverlay({ serverCode: auth.code });
         return;
       }
 
@@ -2257,9 +2928,13 @@
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'Error de autenticación');
 
-        state.sesiones = data.sesiones || state.sesiones;
-        state.progreso = data.progreso || state.progreso;
-        state.notas = data.notas || state.notas;
+        if (!data.apiVersion || data.apiVersion < 4 || !Array.isArray(data.sesiones)) {
+          throw new Error('Tu URL de Apps Script sigue en una versión antigua. Actualiza el código y publica una Nueva versión.');
+        }
+
+        state.sesiones = data.sesiones.map(normalizarSesion);
+        state.progreso = data.progreso || {};
+        state.notas = data.notas || [];
 
         const vivas = getActiveSessions();
         if (vivas.length && !vivas.some((s) => s.id === state.activeSessionId)) {
@@ -2272,11 +2947,12 @@
         renderNotesPanel();
         renderBookmarksPanel();
 
-        if (activePdf) {
+        const curSes = getCurrentSession();
+        if (!state.activeDocName && curSes && curSes.pdfs.length > 0) {
+          await abrirDocActivo(curSes.pdfs[0]);
+        } else if (activePdf) {
           const remotePage = getDocProgress(activePdf.name).pagina || 1;
-          if (remotePage !== activePdf.currentPage) {
-            irAPagina(remotePage, false, true);
-          }
+          if (remotePage !== activePdf.currentPage) irAPagina(remotePage, false, true);
           renderedPages.forEach((slot, pNum) => {
             const layer = slot.querySelector('.hl-layer');
             if (layer) renderHighlightsInLayer(layer, activePdf.name, pNum);
@@ -2284,9 +2960,13 @@
           updateBookmarkStars();
         }
 
-        showToast(`☁ Sincronizado (${auth.perfil})`);
+        if (data.apiVersion < 5) {
+          showToast(`☁ Sincronizado (${auth.perfil}) — actualiza Apps Script a v5 para guardar fijados.`);
+        } else {
+          showToast(`☁ Sincronizado (${auth.perfil} · ${vivas.length} sesiones)`);
+        }
       } catch (err) {
-        showToast('Error al sincronizar: ' + err.message);
+        showToast('⚠ ' + err.message);
       } finally {
         btn.disabled = false;
         mBtn.disabled = false;
@@ -2295,7 +2975,7 @@
     }
 
     // =========================================================
-    // BIBLIOTECA LOCAL Y MODALES DE PERFIL
+    // BIBLIOTECA LOCAL Y GESTIÓN DE CUENTA
     // =========================================================
     async function abrirBiblioteca() {
       const list = document.getElementById('lib-list');
@@ -2328,9 +3008,9 @@
         const del = document.createElement('button');
         del.className = 'sm danger';
         del.textContent = '🗑';
-        del.title = 'Borrar copia local para liberar espacio (no borra tus notas)';
+        del.title = 'Borrar copia local (conserva tus notas)';
         del.addEventListener('click', async () => {
-          if (!confirm(`¿Borrar "${it.name}" de la memoria local de este dispositivo?\nTus notas y progreso en la nube se conservan.`)) return;
+          if (!confirm(`¿Borrar "${it.name}" de este dispositivo?\nTus notas y progreso en la nube se conservan.`)) return;
           await deleteBlobLocal(it.name);
           abrirBiblioteca();
           renderTabBar();
@@ -2342,89 +3022,49 @@
       });
     }
 
-    function abrirConfig() {
+    function abrirCuenta() {
       const a = getAuth();
-      document.getElementById('cfg-code').value = a.code;
-      document.getElementById('cfg-profile').value = a.perfil;
-      document.getElementById('cfg-pin').value = a.pin;
-      document.getElementById('cfg-guest').checked = a.guest;
-      document.getElementById('config-modal').showModal();
+      document.getElementById('acc-profile').textContent = (a.perfil || '—') + (a.guest ? ' (Invitado)' : '');
+      document.getElementById('acc-server').textContent = a.mode === 'local'
+        ? 'Solo local (sin nube)'
+        : (a.code.length > 32 ? a.code.slice(0, 32) + '...' : (a.code || '—'));
+      document.getElementById('acc-new-profile-btn').hidden = a.mode === 'local';
+      document.getElementById('acc-sync-btn').hidden = a.mode === 'local';
+      document.getElementById('account-modal').showModal();
     }
 
-    document.getElementById('cfg-cancel').addEventListener('click', () => document.getElementById('config-modal').close());
-    document.getElementById('cfg-save').addEventListener('click', async () => {
-      const code = document.getElementById('cfg-code').value.trim() || 'tfg';
-      const perfil = document.getElementById('cfg-profile').value.trim() || 'Nik';
-      const pin = document.getElementById('cfg-pin').value.trim();
-      const guest = document.getElementById('cfg-guest').checked;
-
-      if (!resolverUrl(code)) { showToast('Clave de servidor no reconocida (usa tfg)'); return; }
-
-      if (guest) {
-        sessionStorage.setItem('sync_guest', '1');
-        sessionStorage.setItem('sync_code', code);
-        sessionStorage.setItem('sync_perfil', perfil);
-        sessionStorage.setItem('sync_pin', pin);
-      } else {
-        sessionStorage.removeItem('sync_guest');
-        localStorage.setItem('sync_code', code);
-        localStorage.setItem('sync_perfil', perfil);
-        localStorage.setItem('sync_pin', pin);
-      }
-
-      document.getElementById('config-modal').close();
-      await inicializarPerfil();
-      if (pin) sincronizar();
+    document.getElementById('acc-close').addEventListener('click', () => document.getElementById('account-modal').close());
+    document.getElementById('acc-sync-btn').addEventListener('click', () => {
+      document.getElementById('account-modal').close();
+      sincronizar();
     });
-
-    document.getElementById('open-new-profile-btn').addEventListener('click', () => {
-      document.getElementById('new-profile-modal').showModal();
+    document.getElementById('acc-new-profile-btn').addEventListener('click', () => {
+      const a = getAuth();
+      document.getElementById('account-modal').close();
+      showAuthOverlay({
+        serverCode: a.code,
+        startTab: 'create',
+        prefillAdmin: { perfil: a.perfil, pin: a.pin }
+      });
     });
-    document.getElementById('np-cancel').addEventListener('click', () => document.getElementById('new-profile-modal').close());
-    document.getElementById('np-create').addEventListener('click', async () => {
-      const auth = getAuth();
-      const url = resolverUrl(auth.code);
-      const nuevoNombre = document.getElementById('np-name').value.trim();
-      const nuevoPin = document.getElementById('np-pin').value.trim();
-      if (!url || !auth.pin) { showToast('Primero guarda tu perfil actual con su contraseña'); return; }
-      if (!nuevoNombre || !nuevoPin) { showToast('Rellena nombre y contraseña'); return; }
-
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'create_profile',
-            adminPerfil: auth.perfil,
-            adminPin: auth.pin,
-            perfil: nuevoNombre,
-            pin: nuevoPin
-          })
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'No se pudo crear');
-        document.getElementById('new-profile-modal').close();
-        document.getElementById('cfg-profile').value = nuevoNombre;
-        document.getElementById('cfg-pin').value = nuevoPin;
-        showToast(`Perfil "${nuevoNombre}" creado en Google Sheets`);
-      } catch (err) {
-        showToast('Error: ' + err.message);
-      }
+    document.getElementById('acc-switch-btn').addEventListener('click', async () => {
+      document.getElementById('account-modal').close();
+      await liberarPdfEnMemoria();
+      cerrarSesionLocal(true);
     });
-
-    document.getElementById('wipe-btn').addEventListener('click', async () => {
+    document.getElementById('acc-wipe-btn').addEventListener('click', async () => {
       if (!confirm('¿Borrar contraseñas, sesiones y PDFs guardados en este navegador?')) return;
       localStorage.clear();
       sessionStorage.clear();
       await clearAllBlobs();
       await liberarPdfEnMemoria();
-      document.getElementById('config-modal').close();
-      await inicializarPerfil();
+      document.getElementById('account-modal').close();
+      showAuthOverlay({ serverCode: '' });
       showToast('Navegador limpiado por completo');
     });
 
     // =========================================================
-    // EVENTOS DE CONTROLES, SCROLL Y MÓVIL
+    // EVENTOS DE CONTROLES
     // =========================================================
     async function handleFileSelection(files) {
       const arr = [...files];
@@ -2433,10 +3073,7 @@
       }
     }
 
-    document.getElementById('file-input').addEventListener('change', async (e) => {
-      await handleFileSelection(e.target.files);
-      e.target.value = '';
-    });
+    document.getElementById('file-input').addEventListener('change', async (e) => { await handleFileSelection(e.target.files); e.target.value = ''; });
     document.getElementById('lib-file-input').addEventListener('change', async (e) => {
       await handleFileSelection(e.target.files);
       e.target.value = '';
@@ -2451,16 +3088,27 @@
       await abrirDocActivo(state.activeDocName);
     });
 
-    document.getElementById('new-folder-btn').addEventListener('click', () => crearSesionPrompt(null));
+    document.getElementById('folders-search').addEventListener('input', renderFoldersTree);
+    document.getElementById('folders-search-clear').addEventListener('click', () => {
+      document.getElementById('folders-search').value = '';
+      renderFoldersTree();
+    });
+    document.getElementById('notes-search').addEventListener('input', renderNotesPanel);
+    document.getElementById('notes-search-clear').addEventListener('click', () => {
+      document.getElementById('notes-search').value = '';
+      renderNotesPanel();
+    });
+
+    document.getElementById('new-folder-btn').addEventListener('click', () => abrirModalCarpetaSesion({ mode: 'new-session', defaultFolder: '' }));
     document.getElementById('new-session-btn').addEventListener('click', () => {
       const cur = getCurrentSession();
-      crearSesionPrompt(cur ? cur.carpeta : 'TFG');
+      abrirModalCarpetaSesion({ mode: 'new-session', defaultFolder: cur ? cur.carpeta : 'TFG' });
     });
     document.getElementById('open-lib-btn').addEventListener('click', abrirBiblioteca);
     document.getElementById('lib-close').addEventListener('click', () => document.getElementById('lib-modal').close());
 
-    document.getElementById('profile-btn').addEventListener('click', abrirConfig);
-    document.getElementById('rail-cfg-btn').addEventListener('click', abrirConfig);
+    document.getElementById('profile-btn').addEventListener('click', abrirCuenta);
+    document.getElementById('rail-cfg-btn').addEventListener('click', abrirCuenta);
     document.getElementById('rail-add-btn').addEventListener('click', () => document.getElementById('file-input').click());
     document.getElementById('rail-sync-btn').addEventListener('click', sincronizar);
     document.getElementById('sync-btn').addEventListener('click', sincronizar);
@@ -2478,7 +3126,6 @@
       abrirModalNota({ mode: 'new', tipo: 'nota', doc: state.activeDocName, pagina: p, color: selectedColor });
     });
 
-    document.getElementById('notes-search').addEventListener('input', renderNotesPanel);
     document.getElementById('scope-current').addEventListener('click', () => {
       notesScope = 'current';
       document.getElementById('scope-current').classList.add('active');
@@ -2492,16 +3139,9 @@
       renderNotesPanel();
     });
 
-    ['toggle-bm-btn', 'bm-top-btn', 'm-bm'].forEach((id) =>
-      document.getElementById(id).addEventListener('click', toggleBookmarkCurrentPage)
-    );
-
-    ['prev-btn', 'm-prev'].forEach((id) =>
-      document.getElementById(id).addEventListener('click', () => { if (activePdf) irAPagina(activePdf.currentPage - 1); })
-    );
-    ['next-btn', 'm-next'].forEach((id) =>
-      document.getElementById(id).addEventListener('click', () => { if (activePdf) irAPagina(activePdf.currentPage + 1); })
-    );
+    ['toggle-bm-btn', 'bm-top-btn', 'm-bm'].forEach((id) => document.getElementById(id).addEventListener('click', toggleBookmarkCurrentPage));
+    ['prev-btn', 'm-prev'].forEach((id) => document.getElementById(id).addEventListener('click', () => { if (activePdf) irAPagina(activePdf.currentPage - 1); }));
+    ['next-btn', 'm-next'].forEach((id) => document.getElementById(id).addEventListener('click', () => { if (activePdf) irAPagina(activePdf.currentPage + 1); }));
     pageInput.addEventListener('change', () => irAPagina(pageInput.value));
     mPageInput.addEventListener('change', () => irAPagina(mPageInput.value));
 
@@ -2520,7 +3160,6 @@
       showToast('Tema: ' + (temas[temaIdx] || 'claro'));
     });
 
-    // Scroll + auto-ocultar interfaz en móvil
     function setMobileUi(visible) {
       if (!isMobile()) { uiVisible = true; document.body.classList.remove('ui-hidden'); return; }
       uiVisible = visible;
@@ -2532,9 +3171,7 @@
       if (Date.now() >= ignoreScrollUntil) {
         clearTimeout(scrollDetectTimer);
         scrollDetectTimer = setTimeout(detectarPaginaVisible, 100);
-        if (isMobile() && uiVisible && Math.abs(viewer.scrollTop - lastScrollTop) > 18) {
-          setMobileUi(false);
-        }
+        if (isMobile() && uiVisible && Math.abs(viewer.scrollTop - lastScrollTop) > 18) setMobileUi(false);
       }
       lastScrollTop = viewer.scrollTop;
     }, { passive: true });
@@ -2569,6 +3206,7 @@
     });
 
     document.addEventListener('keydown', (e) => {
+      if (authOverlay.classList.contains('show')) return;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
       if (!activePdf) return;
       if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); irAPagina(activePdf.currentPage + 1); }
@@ -2577,11 +3215,25 @@
     });
 
     // =========================================================
-    // ARRANQUE
+    // ARRANQUE PRINCIPAL
     // =========================================================
-    async function inicializarPerfil() {
+    async function inicializarPerfil(autoCheckAuth = true) {
+      if (autoCheckAuth && !hasActiveAuth()) {
+        // Si venia de v4 (tiene sync_code + sync_perfil + sync_pin pero sin sync_mode), migramos solo
+        const oldCode = localStorage.getItem('sync_code');
+        const oldPerfil = localStorage.getItem('sync_perfil');
+        const oldPin = localStorage.getItem('sync_pin');
+        if (oldCode && oldPerfil && oldPin && resolverUrl(oldCode)) {
+          localStorage.setItem('sync_mode', 'cloud');
+        } else {
+          renderColorPickers();
+          showAuthOverlay({ serverCode: oldCode || '' });
+          return;
+        }
+      }
+
       const auth = getAuth();
-      document.getElementById('profile-name-label').textContent = auth.perfil + (auth.guest ? ' (Inv.)' : '');
+      document.getElementById('profile-name-label').textContent = (auth.perfil || 'Local') + (auth.guest ? ' (Inv.)' : '');
       loadUiPrefs();
       loadState();
       renderColorPickers();
@@ -2590,14 +3242,11 @@
       renderNotesPanel();
       renderBookmarksPanel();
 
-      if (state.activeDocName) {
-        await abrirDocActivo(state.activeDocName);
-      } else {
-        mostrarEstadoVacio();
-      }
+      if (state.activeDocName) await abrirDocActivo(state.activeDocName);
+      else mostrarEstadoVacio();
     }
 
-    inicializarPerfil();
+    inicializarPerfil(true);
   </script>
 </body>
 </html>
