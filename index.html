@@ -18,6 +18,8 @@
       --accent: #3b82f6;
       --accent-hover: #2563eb;
       --pin: #facc15;
+      --ok: #22c55e;
+      --warn: #f59e0b;
       --danger: #ef4444;
       --rail-w: 44px;
       --sidebar-w: 340px;
@@ -56,13 +58,13 @@
     }
     button:hover, label.btn:hover { background: #2c3039; border-color: #424856; }
     button:active, label.btn:active { background: #363b47; }
-    button.primary { background: var(--accent-hover); border-color: var(--accent); font-weight: 600; }
-    button.primary:hover { background: #1d4ed8; }
-    button.primary:disabled { opacity: 0.5; cursor: wait; }
+    button.primary, label.btn.primary { background: var(--accent-hover); border-color: var(--accent); font-weight: 600; }
+    button.primary:hover, label.btn.primary:hover { background: #1d4ed8; }
+    button:disabled { opacity: 0.5; cursor: wait; }
     button.active-tool { background: #1e3a5f; border-color: var(--accent); color: #bfdbfe; }
     button.danger { background: #38181b; border-color: #7f1d1d; color: #fca5a5; }
     button.danger:hover { background: #4c1d22; }
-    button.sm { padding: 4px 7px; font-size: 12px; }
+    button.sm, label.btn.sm { padding: 4px 7px; font-size: 12px; }
     button.link-btn {
       background: transparent;
       border: none;
@@ -85,6 +87,51 @@
     }
     .mini-icon-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.12); opacity: 1; }
     .mini-icon-btn.pinned { color: var(--pin); opacity: 1; }
+
+    /* Indicador de estado de sincronización */
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      background: #14161a;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sync-pill:hover { border-color: #4b5563; color: #fff; }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+    .sync-pill.state-ok .sync-dot { background: var(--ok); }
+    .sync-pill.state-syncing .sync-dot { background: var(--accent); animation: pulseDot 0.9s infinite; }
+    .sync-pill.state-pending .sync-dot { background: var(--warn); }
+    .sync-pill.state-error .sync-dot,
+    .sync-pill.state-offline .sync-dot { background: var(--danger); }
+    @keyframes pulseDot { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+    /* Barra de progreso reutilizable */
+    .prog-track {
+      width: 100%;
+      height: 8px;
+      background: #111214;
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #60a5fa);
+      transition: width 0.2s ease;
+    }
 
     /* ============================================================
        RAIL IZQUIERDO ESTILO AUTOCAD (PC)
@@ -112,9 +159,20 @@
       border-color: transparent;
       color: var(--muted);
       border-radius: 8px;
+      position: relative;
     }
     .rail-btn:hover, .rail-btn.active { background: var(--panel-2); color: #fff; border-color: var(--border); }
     .rail-btn.sync-rail { color: #93c5fd; }
+    .rail-sync-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      border: 1px solid #14161a;
+    }
 
     /* ============================================================
        PANEL LATERAL AUTO-OCULTABLE / FIJABLE / REDIMENSIONABLE
@@ -284,7 +342,7 @@
     .search-clear.show { display: inline-flex; }
     .search-clear:hover { color: #fff; background: transparent; }
 
-    /* --- Árbol de carpetas y sesiones (con Drag & Drop + Fijar) --- */
+    /* --- Árbol de carpetas y sesiones --- */
     .folder-card {
       background: #15171b;
       border: 1px solid var(--border);
@@ -292,9 +350,7 @@
       overflow: hidden;
       transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
     }
-    .folder-card.folder-pinned {
-      border-color: #6b5c1d;
-    }
+    .folder-card.folder-pinned { border-color: #6b5c1d; }
     .folder-card.drag-over {
       border: 2px dashed var(--accent);
       background: #172336;
@@ -312,9 +368,7 @@
       font-size: 13px;
       font-weight: 600;
     }
-    .folder-card.folder-pinned .folder-head {
-      background: #22201a;
-    }
+    .folder-card.folder-pinned .folder-head { background: #22201a; }
     .folder-head:hover { background: #252931; }
     .folder-title { display: flex; align-items: center; gap: 5px; overflow: hidden; flex: 1; min-width: 0; }
     .folder-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -348,7 +402,6 @@
     .session-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
     .session-right { display: flex; align-items: center; gap: 1px; flex-shrink: 0; }
     .session-meta { font-size: 11px; color: var(--muted); margin-right: 2px; }
-
     .dnd-hint { font-size: 11px; color: var(--muted); opacity: 0.8; text-align: center; padding: 2px 0; }
 
     /* --- Notas y colores --- */
@@ -464,12 +517,13 @@
       font-size: 12px;
       cursor: pointer;
       flex-shrink: 0;
-      max-width: 210px;
+      max-width: 220px;
       user-select: none;
     }
     .tab-item.active { background: #2d3340; color: #fff; border-color: var(--accent); }
+    .tab-item.cloud-only { border-style: dashed; border-color: #3b82f6; }
     .tab-item.missing { border-style: dashed; border-color: #d97706; }
-    .tab-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 130px; }
+    .tab-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 135px; }
     .tab-page { font-size: 11px; color: #93c5fd; flex-shrink: 0; }
     .tab-close { background: none; border: none; color: #9ca3af; padding: 0 3px; font-size: 14px; }
     .tab-close:hover { color: #fff; background: rgba(255,255,255,0.12); }
@@ -572,19 +626,20 @@
     }
     .hl-draft { position: absolute; border: 2px dashed #fff; opacity: 0.45; pointer-events: none; }
 
-    #empty-state, #missing-file-card {
+    .center-card {
       text-align: center;
-      margin: 14vh auto 0;
+      margin: 12vh auto 0;
       padding: 24px;
       color: var(--muted);
       line-height: 1.65;
-      max-width: 430px;
+      max-width: 440px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
     }
-    #missing-file-card h3 { color: #fff; margin-bottom: 8px; font-size: 16px; }
-    #missing-file-card p { font-size: 13px; margin-bottom: 14px; }
+    .center-card h3 { color: #fff; margin-bottom: 8px; font-size: 16px; }
+    .center-card p { font-size: 13px; margin-bottom: 14px; }
+    .center-card-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
 
     #mobile-bottom {
       display: none;
@@ -618,13 +673,13 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.22s;
-      z-index: 80;
+      z-index: 95;
       max-width: 90vw;
     }
     #toast.show { opacity: 1; }
 
     /* ============================================================
-       PANTALLA DE BIENVENIDA / ACCESO POR PASOS (SERVER -> PERFIL)
+       PANTALLA DE ACCESO (NEUTRA, PRIVADA)
        ============================================================ */
     #auth-overlay {
       position: fixed;
@@ -639,19 +694,14 @@
     #auth-overlay.show { display: flex; }
 
     .auth-card {
-      width: min(94vw, 430px);
+      width: min(94vw, 420px);
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 22px;
       box-shadow: 0 18px 60px rgba(0, 0, 0, 0.65);
     }
-    .auth-logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .auth-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
     .auth-logo-badge {
       width: 36px;
       height: 36px;
@@ -665,11 +715,7 @@
     .auth-logo h2 { font-size: 18px; line-height: 1.2; }
     .auth-logo p { font-size: 12px; color: var(--muted); }
 
-    .auth-steps {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 16px;
-    }
+    .auth-steps { display: flex; gap: 6px; margin-bottom: 16px; }
     .auth-step-pill {
       flex: 1;
       text-align: center;
@@ -685,12 +731,7 @@
     .auth-pane { display: none; }
     .auth-pane.active { display: block; }
 
-    .auth-helper {
-      font-size: 12.5px;
-      color: var(--muted);
-      line-height: 1.5;
-      margin-bottom: 12px;
-    }
+    .auth-helper { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-bottom: 12px; }
     .auth-server-pill {
       display: flex;
       align-items: center;
@@ -698,7 +739,7 @@
       background: #131519;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 7px 10px;
+      padding: 8px 10px;
       margin-bottom: 12px;
       font-size: 12.5px;
     }
@@ -740,17 +781,18 @@
     .auth-card input[type="password"],
     dialog input[type="text"],
     dialog input[type="password"],
+    dialog input[type="url"],
     dialog select,
     dialog textarea {
       width: 100%;
-      margin-bottom: 12px;
-      padding: 9px 10px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
       background: #111214;
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 13.5px;
+      font-size: 13px;
     }
-    .auth-card input:focus, dialog input:focus, dialog textarea:focus {
+    .auth-card input:focus, dialog input:focus, dialog textarea:focus, dialog select:focus {
       outline: none;
       border-color: var(--accent);
     }
@@ -762,15 +804,62 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 18px;
-      width: min(92vw, 420px);
+      width: min(94vw, 460px);
+      max-height: 90dvh;
+      overflow-y: auto;
     }
+    dialog.wide { width: min(95vw, 560px); }
     dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
     dialog h3 { margin-bottom: 12px; font-size: 16px; }
     dialog textarea { min-height: 88px; resize: vertical; }
     .modal-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .modal-right { display: flex; gap: 8px; margin-left: auto; }
-    .check-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); margin-bottom: 14px; cursor: pointer; }
-    .lib-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; margin-bottom: 12px; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); margin-bottom: 12px; cursor: pointer; }
+    .box-section {
+      background: #131519;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      margin-bottom: 12px;
+    }
+    .box-section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #dbeafe;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .inline-input-row { display: flex; gap: 6px; align-items: stretch; }
+    .inline-input-row input { margin-bottom: 0 !important; flex: 1; }
+
+    /* Explorador Drive + Biblioteca Caché */
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+      background: #131519;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      margin-bottom: 10px;
+    }
+    .crumb-btn {
+      background: transparent;
+      border: none;
+      color: #93c5fd;
+      padding: 2px 4px;
+      font-size: 12px;
+    }
+    .crumb-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .crumb-current { color: #fff; font-weight: 600; }
+
+    .lib-list { display: flex; flex-direction: column; gap: 6px; max-height: 290px; overflow-y: auto; margin-bottom: 12px; }
     .lib-item {
       display: flex;
       align-items: center;
@@ -782,6 +871,46 @@
       padding: 7px 10px;
       font-size: 12.5px;
     }
+    .lib-item.clickable { cursor: pointer; }
+    .lib-item.clickable:hover { background: #1e222a; border-color: #3f4654; }
+    .lib-item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+    .lib-item-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+    .lib-item-sub { font-size: 11px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+    .tag-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-size: 10.5px;
+      border: 1px solid var(--border);
+      background: #1a1d24;
+      color: #cbd5e1;
+    }
+    .tag-pill.drive { border-color: #1d4ed8; color: #93c5fd; background: #13223b; }
+    .tag-pill.cached { border-color: #15803d; color: #86efac; background: #112a1c; }
+
+    .upload-status {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      background: #132036;
+      border: 1px solid #2563eb;
+      border-radius: 8px;
+      padding: 9px 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    .upload-status.show { display: flex; }
 
     @media (max-width: 767px) {
       #sidebar-rail { display: none; }
@@ -804,20 +933,20 @@
   </style>
 </head>
 <body>
-  <!-- PANTALLA DE BIENVENIDA / ACCESO (PRIMERA VEZ O AL CERRAR SESIÓN) -->
+  <!-- PANTALLA DE ACCESO (NEUTRA, SIN VALORES POR DEFECTO) -->
   <div id="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-heading">
     <div class="auth-card">
       <div class="auth-logo">
         <div class="auth-logo-badge">📘</div>
         <div>
-          <h2 id="auth-heading">Mi Lector PDF</h2>
-          <p>Sincronización personal por Google Sheets</p>
+          <h2 id="auth-heading">Lector PDF</h2>
+          <p>Sincronización privada y biblioteca en Drive</p>
         </div>
       </div>
 
       <div class="auth-steps">
-        <div class="auth-step-pill active" id="pill-step-1">1. Clave de servidor</div>
-        <div class="auth-step-pill" id="pill-step-2">2. Tu perfil</div>
+        <div class="auth-step-pill active" id="pill-step-1">1. Servidor</div>
+        <div class="auth-step-pill" id="pill-step-2">2. Perfil</div>
       </div>
 
       <div class="auth-error" id="auth-error"></div>
@@ -825,56 +954,53 @@
       <!-- PASO 1: SERVIDOR -->
       <div class="auth-pane active" id="auth-step-1">
         <p class="auth-helper">
-          La <strong>clave de servidor</strong> es el atajo que conecta el lector con tu Google Sheets (en vez de pegar la URL larga <code>/exec</code>).
-          Si entras a tu servidor usa <strong>tfg</strong>; si invitas a alguien con su propia hoja, puede pegar su enlace aquí.
+          Introduce la clave de tu servidor o pega la URL de tu aplicación web (<code>/exec</code>) para conectar tu espacio de sincronización.
         </p>
-        <label class="fl" for="aw-server">Clave de servidor o URL (/exec):</label>
-        <input type="text" id="aw-server" placeholder="tfg" autocomplete="off">
+        <label class="fl" for="aw-server">Clave de servidor o URL:</label>
+        <input type="password" id="aw-server" placeholder="Clave o URL del servidor" autocomplete="off">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:4px;">
-          <button class="link-btn" id="aw-local-only" type="button">Usar solo en local (sin nube)</button>
+          <button class="link-btn" id="aw-local-only" type="button">Usar solo en local</button>
           <button class="primary" id="aw-next-btn" type="button">Continuar →</button>
         </div>
       </div>
 
-      <!-- PASO 2: PERFIL (ENTRAR O CREAR) -->
+      <!-- PASO 2: PERFIL -->
       <div class="auth-pane" id="auth-step-2">
         <div class="auth-server-pill">
-          <span>🌐 Servidor: <strong id="aw-server-label">tfg</strong></span>
+          <span>🌐 Servidor configurado</span>
           <button class="link-btn" id="aw-change-server" type="button">Cambiar</button>
         </div>
 
         <div class="auth-tabs">
-          <button class="auth-tab active" id="aw-tab-login" type="button">Entrar a mi perfil</button>
-          <button class="auth-tab" id="aw-tab-create" type="button">Crear perfil nuevo</button>
+          <button class="auth-tab active" id="aw-tab-login" type="button">Entrar</button>
+          <button class="auth-tab" id="aw-tab-create" type="button">Crear perfil</button>
         </div>
 
-        <!-- SUBPESTAÑA: LOGIN -->
         <div id="aw-login-form">
-          <label class="fl" for="aw-profile">Nombre de perfil:</label>
-          <input type="text" id="aw-profile" placeholder="Ej: Nik" autocomplete="username">
+          <label class="fl" for="aw-profile">Perfil:</label>
+          <input type="text" id="aw-profile" placeholder="Nombre de perfil" autocomplete="username">
           <label class="fl" for="aw-pin">Contraseña:</label>
-          <input type="password" id="aw-pin" placeholder="Tu contraseña" autocomplete="current-password">
+          <input type="password" id="aw-pin" placeholder="Contraseña" autocomplete="current-password">
           <label class="check-row">
             <input type="checkbox" id="aw-guest">
-            Modo invitado (no recordar clave ni PDFs en este PC)
+            Modo invitado (los PDFs de Drive solo viven en RAM, cero rastro en este PC)
           </label>
           <button class="primary" id="aw-login-btn" type="button" style="width:100%; padding:9px;">Entrar y sincronizar</button>
         </div>
 
-        <!-- SUBPESTAÑA: CREAR PERFIL -->
         <div id="aw-create-form" hidden>
-          <p class="auth-helper">Para añadir una fila nueva en la hoja <strong>Perfiles</strong> de forma segura, autorízalo con un perfil administrador existente.</p>
-          <label class="fl" for="aw-new-profile">Nombre del nuevo perfil:</label>
-          <input type="text" id="aw-new-profile" placeholder="Ej: Invitado o Trabajo" autocomplete="off">
-          <label class="fl" for="aw-new-pin">Contraseña del nuevo perfil:</label>
+          <p class="auth-helper">Requiere autorización de un perfil existente en el servidor.</p>
+          <label class="fl" for="aw-new-profile">Nuevo perfil:</label>
+          <input type="text" id="aw-new-profile" placeholder="Nombre del nuevo perfil" autocomplete="off">
+          <label class="fl" for="aw-new-pin">Contraseña nueva:</label>
           <input type="password" id="aw-new-pin" placeholder="Contraseña nueva" autocomplete="new-password">
-          <label class="fl" for="aw-admin-profile">Perfil administrador que autoriza:</label>
-          <input type="text" id="aw-admin-profile" placeholder="Nik" autocomplete="off">
-          <label class="fl" for="aw-admin-pin">Contraseña del administrador:</label>
-          <input type="password" id="aw-admin-pin" placeholder="Contraseña admin" autocomplete="off">
+          <label class="fl" for="aw-admin-profile">Perfil que autoriza:</label>
+          <input type="text" id="aw-admin-profile" placeholder="Perfil administrador" autocomplete="off">
+          <label class="fl" for="aw-admin-pin">Contraseña de autorización:</label>
+          <input type="password" id="aw-admin-pin" placeholder="Contraseña" autocomplete="off">
           <label class="check-row">
             <input type="checkbox" id="aw-new-guest">
-            Entrar en modo invitado al crearlo
+            Entrar en modo invitado
           </label>
           <button class="primary" id="aw-create-btn" type="button" style="width:100%; padding:9px;">Crear perfil y entrar</button>
         </div>
@@ -888,12 +1014,16 @@
       <button class="rail-btn active" data-pane="pane-sesiones" title="Carpetas y sesiones">📁</button>
       <button class="rail-btn" data-pane="pane-notas" title="Notas, subrayados y buscador">📝</button>
       <button class="rail-btn" data-pane="pane-marcadores" title="Marcadores de página">★</button>
+      <button class="rail-btn" id="rail-drive-btn" title="Explorar y subir PDFs en Google Drive">📂</button>
       <button class="rail-btn" id="rail-hl-btn" title="Activar/desactivar subrayado">🖍</button>
-      <button class="rail-btn" id="rail-add-btn" title="Añadir PDF a esta sesión">➕</button>
+      <button class="rail-btn" id="rail-add-btn" title="Añadir PDF local a esta sesión">➕</button>
     </div>
     <div class="rail-group">
-      <button class="rail-btn sync-rail" id="rail-sync-btn" title="Sincronizar con Google Sheets">☁</button>
-      <button class="rail-btn" id="rail-cfg-btn" title="Perfil y servidor">⚙</button>
+      <button class="rail-btn sync-rail" id="rail-sync-btn" title="Sincronizar ahora">
+        ☁
+        <span class="rail-sync-dot" id="rail-sync-dot"></span>
+      </button>
+      <button class="rail-btn" id="rail-cfg-btn" title="Perfil, Drive y caché">⚙</button>
     </div>
   </div>
 
@@ -905,7 +1035,7 @@
 
     <div class="sb-header">
       <div class="sb-top-row">
-        <button class="profile-badge" id="profile-btn" title="Gestionar perfil o cambiar cuenta">
+        <button class="profile-badge" id="profile-btn" title="Cuenta, carpeta de Drive y caché">
           👤 <span id="profile-name-label">—</span>
         </button>
         <div class="sb-actions">
@@ -938,17 +1068,18 @@
           </div>
         </div>
         <div id="folders-tree" style="display:flex; flex-direction:column; gap:8px;"></div>
-        <div class="dnd-hint">Arrastra una sesión a otra carpeta para moverla · 📌 para fijar arriba</div>
+        <div class="dnd-hint">Cada sesión recuerda su propia página · Arrastra para mover · 📌 para fijar</div>
 
         <div class="section-label" style="margin-top:4px;">
-          <span>PDFs en esta sesión</span>
-          <div style="display:flex; gap:4px;">
-            <label class="btn sm" title="Cargar PDF desde tu dispositivo">
-              + Archivo
-              <input type="file" id="file-input" accept="application/pdf" multiple hidden>
-            </label>
-            <button class="sm" id="open-lib-btn" title="Añadir un PDF ya guardado en este dispositivo">📚 Biblioteca</button>
-          </div>
+          <span>Añadir PDFs a esta sesión</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px;">
+          <button class="sm primary" id="open-drive-btn" title="Explorar carpeta madre en Google Drive o subir PDFs">☁ Drive</button>
+          <label class="btn sm" title="Abrir PDF local desde tu dispositivo">
+            + Local
+            <input type="file" id="file-input" accept="application/pdf" multiple hidden>
+          </label>
+          <button class="sm" id="open-lib-btn" title="Gestionar caché local y PDFs descargados">💾 Caché</button>
         </div>
         <div id="session-pdfs-info" class="empty-mini"></div>
       </section>
@@ -989,6 +1120,12 @@
         <button class="sm" id="zoom-in-sb">+</button>
         <button class="sm primary" id="sync-btn" style="flex:1;">☁ Sincronizar</button>
       </div>
+      <div class="quick-bar" style="justify-content:center;">
+        <button class="sync-pill" id="sync-pill-sb" title="Pulsa para sincronizar ahora">
+          <span class="sync-dot"></span>
+          <span id="sync-pill-text">Listo</span>
+        </button>
+      </div>
     </div>
   </aside>
 
@@ -998,6 +1135,10 @@
       <button class="sm" id="mobile-menu-btn" title="Abrir menú">☰</button>
       <nav id="tab-bar" aria-label="Pestañas de PDF"></nav>
       <div class="top-right-controls">
+        <button class="sync-pill" id="sync-pill-top" title="Estado de sincronización (pulsa para sincronizar)">
+          <span class="sync-dot"></span>
+          <span id="sync-pill-top-text">Listo</span>
+        </button>
         <button class="sm" id="bm-top-btn" title="Marcar / desmarcar página actual">☆</button>
         <button class="sm" id="hl-top-btn" title="Modo subrayar">🖍</button>
         <button class="sm" id="prev-btn" title="Página anterior">▲</button>
@@ -1016,18 +1157,38 @@
     </div>
 
     <main id="viewer">
-      <div id="empty-state">
-        Elige una sesión a la izquierda y pulsa <strong>+ Archivo</strong> (o <strong>+</strong> en las pestañas) para abrir uno o varios PDFs.<br>
-        Las notas y subrayados se comparten automáticamente aunque abras el mismo PDF en distintas carpetas o sesiones.
+      <div id="empty-state" class="center-card">
+        <h3>Sin PDF abierto en esta sesión</h3>
+        <p>Abre un PDF desde tu <strong>Google Drive</strong> (se descarga bajo demanda y se guarda en caché inteligente) o carga un archivo local.</p>
+        <div class="center-card-actions">
+          <button class="primary" id="empty-drive-btn">☁ Explorar Google Drive</button>
+          <button id="empty-local-btn">+ Abrir PDF local</button>
+        </div>
       </div>
 
-      <div id="missing-file-card" hidden>
-        <h3 id="missing-file-title">Falta el archivo local</h3>
-        <p>Esta sesión incluye este PDF y ya tienes sincronizadas su página, notas y marcadores, pero el archivo todavía no está guardado en este dispositivo.</p>
-        <label class="btn primary">
-          Seleccionar archivo PDF en este dispositivo
-          <input type="file" id="missing-file-input" accept="application/pdf" hidden>
-        </label>
+      <!-- TARJETA DE DESCARGA BAJO DEMANDA DESDE DRIVE -->
+      <div id="download-card" class="center-card" hidden>
+        <h3 id="dl-title">Descargando desde Google Drive...</h3>
+        <p id="dl-subtitle">Preparando descarga por bloques...</p>
+        <div class="prog-track" style="margin-bottom:14px;">
+          <div class="prog-fill" id="dl-bar"></div>
+        </div>
+        <div class="center-card-actions">
+          <button id="dl-cancel-btn">Cancelar</button>
+        </div>
+      </div>
+
+      <!-- TARJETA SI FALTA EL ARCHIVO (OFFLINE O NO ENCONTRADO EN DRIVE) -->
+      <div id="missing-file-card" class="center-card" hidden>
+        <h3 id="missing-file-title">Archivo no descargado todavía</h3>
+        <p id="missing-file-desc">Tus notas, marcadores y página de esta sesión están sincronizados, pero el PDF no está en caché local.</p>
+        <div class="center-card-actions">
+          <button class="primary" id="retry-drive-btn" hidden>☁ Descargar de Google Drive</button>
+          <label class="btn">
+            Abrir PDF local
+            <input type="file" id="missing-file-input" accept="application/pdf" hidden>
+          </label>
+        </div>
       </div>
 
       <div id="pages-container" hidden></div>
@@ -1048,18 +1209,81 @@
 
   <div id="toast"></div>
 
+  <!-- MODAL: EXPLORADOR Y SUBIDA DE GOOGLE DRIVE -->
+  <dialog id="drive-modal" class="wide">
+    <h3>☁ Biblioteca en Google Drive</h3>
+
+    <!-- Si aún no hay carpeta madre vinculada -->
+    <div id="drive-setup-box" class="box-section" hidden>
+      <div class="box-section-title">Vincular carpeta madre de Google Drive</div>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px; line-height:1.45;">
+        Crea una carpeta privada en tu Google Drive (no hace falta hacerla pública), copia su enlace y pégalo aquí.
+        Desde el lector podrás crear subcarpetas, subir PDFs y descargar bajo demanda los que abras.
+      </p>
+      <div class="inline-input-row">
+        <input type="text" id="drive-quick-link" placeholder="Pega aquí el enlace o ID de tu carpeta madre">
+        <button class="primary" id="drive-quick-save">Vincular</button>
+      </div>
+    </div>
+
+    <!-- Explorador activo -->
+    <div id="drive-explorer-box" hidden>
+      <div class="breadcrumbs" id="drive-breadcrumbs"></div>
+
+      <div class="modal-row" style="margin-bottom:10px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="sm" id="drive-new-sub-btn">+ Subcarpeta</button>
+          <label class="btn sm primary" title="Subir PDFs a esta carpeta de Drive">
+            ⬆ Subir PDF aquí
+            <input type="file" id="drive-upload-input" accept="application/pdf" multiple hidden>
+          </label>
+          <button class="sm" id="drive-refresh-btn" title="Actualizar lista">↻</button>
+        </div>
+        <label class="check-row" style="margin-bottom:0; font-size:11.5px;">
+          <input type="checkbox" id="drive-auto-add" checked>
+          Añadir a sesión actual
+        </label>
+      </div>
+
+      <div class="upload-status" id="drive-upload-status">
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <span id="drive-upload-text">Subiendo...</span>
+          <strong id="drive-upload-pct">0%</strong>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="drive-upload-bar"></div></div>
+      </div>
+
+      <div class="search-wrap" style="margin-bottom:8px;">
+        <input type="search" id="drive-filter-input" class="search-box" placeholder="Filtrar esta carpeta de Drive...">
+      </div>
+
+      <div id="drive-list" class="lib-list"></div>
+    </div>
+
+    <div class="modal-row">
+      <button class="link-btn" id="drive-change-mother-btn" hidden>Cambiar carpeta madre</button>
+      <div class="modal-right">
+        <button id="drive-close">Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+
   <!-- MODAL: CREAR / EDITAR CARPETA O SESIÓN -->
   <dialog id="fs-modal">
     <h3 id="fs-modal-title">Editar</h3>
     <div id="fs-folder-wrap">
       <label class="fl" for="fs-folder-input">Nombre de la carpeta:</label>
-      <input type="text" id="fs-folder-input" list="fs-folders-datalist" placeholder="Ej: TFG, Estructuras..." autocomplete="off">
+      <input type="text" id="fs-folder-input" list="fs-folders-datalist" placeholder="Nombre de carpeta" autocomplete="off">
       <datalist id="fs-folders-datalist"></datalist>
     </div>
     <div id="fs-session-wrap">
       <label class="fl" for="fs-session-input">Nombre de la sesión:</label>
-      <input type="text" id="fs-session-input" placeholder="Ej: Cálculos, Normativa..." autocomplete="off">
+      <input type="text" id="fs-session-input" placeholder="Nombre de sesión" autocomplete="off">
     </div>
+    <label class="check-row" id="fs-drive-create-wrap" hidden>
+      <input type="checkbox" id="fs-drive-create-check" checked>
+      Crear también esta subcarpeta en tu carpeta madre de Google Drive
+    </label>
     <div class="modal-row">
       <div class="modal-right">
         <button id="fs-cancel">Cancelar</button>
@@ -1068,16 +1292,59 @@
     </div>
   </dialog>
 
-  <!-- MODAL: GESTIÓN DE PERFIL (YA DENTRO DE LA APP) -->
+  <!-- MODAL: CUENTA, CARPETA MADRE DRIVE Y CACHÉ -->
   <dialog id="account-modal">
-    <h3>Cuenta y servidor</h3>
-    <div class="auth-server-pill">
-      <div>
+    <h3>Cuenta, Drive y caché</h3>
+    <div class="box-section">
+      <div style="display:flex; flex-direction:column; gap:3px; font-size:12.5px;">
         <div>👤 Perfil: <strong id="acc-profile">—</strong></div>
-        <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">🌐 Servidor: <span id="acc-server">—</span></div>
+        <div style="font-size:11.5px; color:var(--muted);">🌐 Modo: <span id="acc-mode">—</span></div>
+        <div style="font-size:11.5px; color:var(--muted);">🕒 Última sync: <span id="acc-last-sync">Nunca</span></div>
+        <div style="font-size:11.5px; color:var(--muted);">📦 Cambios locales pendientes: <strong id="acc-pending">0</strong></div>
       </div>
     </div>
-    <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+
+    <!-- Sección Carpeta Madre Drive -->
+    <div class="box-section" id="acc-drive-section">
+      <div class="box-section-title">
+        <span>☁ Carpeta madre en Google Drive</span>
+        <span id="acc-drive-status" style="font-weight:400; color:var(--muted);">Sin vincular</span>
+      </div>
+      <div class="inline-input-row" style="margin-bottom:6px;">
+        <input type="text" id="acc-drive-input" placeholder="Pega enlace o ID de carpeta de Drive">
+        <button class="sm primary" id="acc-drive-save">Vincular</button>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:11px; color:var(--muted);">No necesita ser pública; la lee tu script privado.</span>
+        <button class="link-btn" id="acc-drive-unlink" hidden style="font-size:11.5px;">Desvincular</button>
+      </div>
+    </div>
+
+    <!-- Sección Caché Inteligente -->
+    <div class="box-section">
+      <div class="box-section-title">
+        <span>💾 Caché local de PDFs</span>
+        <span id="acc-cache-usage" style="font-weight:400; color:var(--muted);">0 MB</span>
+      </div>
+      <div class="prog-track" style="margin-bottom:8px;">
+        <div class="prog-fill" id="acc-cache-bar"></div>
+      </div>
+      <div class="modal-row">
+        <div style="display:flex; align-items:center; gap:6px; font-size:12px;">
+          <span>Límite:</span>
+          <select id="acc-cache-limit" style="width:auto; margin-bottom:0; padding:4px 8px; font-size:12px;">
+            <option value="50">50 MB</option>
+            <option value="150">150 MB</option>
+            <option value="300">300 MB</option>
+            <option value="500">500 MB</option>
+            <option value="0">Sin límite</option>
+          </select>
+        </div>
+        <button class="sm" id="acc-cache-clear-drive">Vaciar caché Drive</button>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:7px; margin-bottom:12px;">
       <button id="acc-sync-btn" class="primary">☁ Sincronizar ahora</button>
       <button id="acc-new-profile-btn">+ Crear otro perfil en este servidor</button>
       <button id="acc-switch-btn">⇄ Cambiar de perfil / Cerrar sesión</button>
@@ -1105,29 +1372,58 @@
     </div>
   </dialog>
 
-  <!-- MODAL: BIBLIOTECA LOCAL -->
-  <dialog id="lib-modal">
-    <h3>Biblioteca de PDFs en este dispositivo</h3>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-      Añade cualquier PDF guardado a la sesión actual sin duplicar archivos ni perder sus notas.
-    </p>
+  <!-- MODAL: CACHÉ Y BIBLIOTECA LOCAL -->
+  <dialog id="lib-modal" class="wide">
+    <h3>💾 Caché y PDFs locales en este dispositivo</h3>
+    <div class="box-section" style="padding:9px 10px;">
+      <div class="modal-row" style="margin-bottom:6px; font-size:12px;">
+        <span id="lib-cache-label">Caché usada: 0 MB</span>
+        <button class="sm" id="lib-clear-drive-btn">Vaciar caché de Drive</button>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="lib-cache-bar"></div></div>
+      <div style="font-size:11px; color:var(--muted); margin-top:6px;">
+        Los PDFs descargados de Drive se limpian solos por orden de uso al superar el límite (salvo los fijados con 📌). Tus notas nunca se borran.
+      </div>
+    </div>
     <div id="lib-list" class="lib-list"></div>
     <div class="modal-row">
-      <label class="btn sm">
-        + Cargar nuevo PDF
-        <input type="file" id="lib-file-input" accept="application/pdf" multiple hidden>
-      </label>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="sm primary" id="lib-open-drive-btn">☁ Explorar Drive</button>
+        <label class="btn sm">
+          + Cargar PDF local
+          <input type="file" id="lib-file-input" accept="application/pdf" multiple hidden>
+        </label>
+      </div>
       <button id="lib-close">Cerrar</button>
     </div>
   </dialog>
 
   <script>
     // =========================================================
-    // SERVIDOR VINCULADO AL NOMBRE EN CLAVE "tfg"
+    // RESOLUCIÓN PRIVADA DE SERVIDOR (SIN CLAVES NI URLS EN CLARO)
     // =========================================================
-    const SERVIDORES = {
-      'TFG': 'https://script.google.com/macros/s/AKfycbxdOBajtoNez4T42-LwyPuwB1MS7tf81Tez6BJwe98qgZZjOqFoMhIKqNNLu2bOK1fg8w/exec'
-    };
+    const SERVER_VAULT = ['HBITBBVdW0kUFxQOBBJJEwkIEwoCWgUIGUkKFQUVGxVIB0kmPwAeFwQfECklFQwTGygCDlIzQFRKOBEeJBMQNlcqJ1ETEl5WIAMdQiQtAwNeTBcALjwNOxchGysPPS0WOigrAVQFOy1WEgFfA0kCDAME'];
+
+    function resolverUrl(clave) {
+      const c = String(clave || '').trim();
+      if (!c) return '';
+      if (c.startsWith('https://') || c.startsWith('http://')) return c;
+      const key = c.toLowerCase();
+      for (const token of SERVER_VAULT) {
+        try {
+          const bin = atob(token);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) {
+            bytes[i] = bin.charCodeAt(i) ^ key.charCodeAt(i % key.length);
+          }
+          const decoded = new TextDecoder().decode(bytes);
+          if (decoded.startsWith('https://script.google.com/macros/s/') && decoded.endsWith('/exec')) {
+            return decoded;
+          }
+        } catch (_) {}
+      }
+      return '';
+    }
 
     const COLORES = [
       { id: '#facc15', name: 'Amarillo' },
@@ -1136,6 +1432,10 @@
       { id: '#f472b6', name: 'Rosa' },
       { id: '#fb923c', name: 'Naranja' }
     ];
+
+    const DOWNLOAD_CHUNK_BYTES = 3 * 1024 * 1024; // 3 MB por bloque de descarga
+    const UPLOAD_SIMPLE_MAX = 4 * 1024 * 1024;    // <= 4 MB subida directa en 1 paso
+    const UPLOAD_CHUNK_BYTES = 2 * 1024 * 1024;   // 2 MB por bloque reanudable (múltiplo exacto de 256 KB)
 
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1154,8 +1454,10 @@
     const viewer = document.getElementById('viewer');
     const pagesContainer = document.getElementById('pages-container');
     const emptyState = document.getElementById('empty-state');
+    const downloadCard = document.getElementById('download-card');
     const missingCard = document.getElementById('missing-file-card');
     const missingTitle = document.getElementById('missing-file-title');
+    const missingDesc = document.getElementById('missing-file-desc');
     const tabBar = document.getElementById('tab-bar');
     const pageInput = document.getElementById('page-input');
     const pageTotal = document.getElementById('page-total');
@@ -1165,20 +1467,40 @@
     const authOverlay = document.getElementById('auth-overlay');
     const authError = document.getElementById('auth-error');
 
+    // Estado por perfil (v7: agrega driveFolderId, driveFolderName y driveFiles)
     let state = {
       sesiones: [],
-      progreso: {},
+      progresoSesion: {},
+      marcadores: {},
       notas: [],
+      driveFiles: {},      // { [doc]: { fileId, folderId, size, updatedAt, baseUpdatedAt, dirty } }
+      driveFolderId: '',
+      driveFolderName: '',
       activeSessionId: null,
       activeDocName: null,
-      collapsedFolders: {}
+      collapsedFolders: {},
+      syncMeta: {
+        lastServerRev: 0,
+        lastSyncedAt: 0,
+        clockOffset: 0
+      }
     };
 
     let activePdf = null;
     let renderToken = 0;
+    let downloadToken = 0;
     let observer = null;
     let renderedPages = new Map();
     const MAX_RENDERED_PAGES = 12;
+
+    // Estado del explorador de Drive
+    let driveView = {
+      folderId: '',
+      folderName: '',
+      path: [],
+      folders: [],
+      files: []
+    };
 
     let activePane = 'pane-sesiones';
     let hlMode = false;
@@ -1205,15 +1527,84 @@
 
     let pendingServerCode = '';
 
+    // Control de sincronización
+    let isSyncing = false;
+    let syncQueued = false;
+    let autoSyncTimer = null;
+    let resumeSyncTimer = null;
+    let lastSyncAttemptAt = 0;
+    let lastSyncState = 'idle';
+
     const temas = ['', 'sepia', 'dark'];
     let temaIdx = Number(localStorage.getItem('lector_tema') || 0);
     pagesContainer.className = temas[temaIdx];
 
     // =========================================================
-    // CONFIGURACIÓN DE ACCESO, PERFIL Y STORAGE
+    // UTILIDADES
+    // =========================================================
+    function uid(prefix) { return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7); }
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+    function normalizeText(str) { return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+    function formatMB(bytes) { return ((Number(bytes) || 0) / (1024 * 1024)).toFixed(1) + ' MB'; }
+
+    function base64ToUint8Array(b64) {
+      const bin = atob(b64);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    function arrayBufferToBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      const step = 0x8000;
+      let binary = '';
+      for (let i = 0; i < bytes.length; i += step) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+      }
+      return btoa(binary);
+    }
+
+    function serverNow() {
+      const offset = (state.syncMeta && Number(state.syncMeta.clockOffset)) || 0;
+      return Date.now() + offset;
+    }
+
+    function updateClockOffset(srvTime) {
+      if (!srvTime) return;
+      if (!state.syncMeta) state.syncMeta = { lastServerRev: 0, lastSyncedAt: 0, clockOffset: 0 };
+      state.syncMeta.clockOffset = Number(srvTime) - Date.now();
+    }
+
+    function formatHora(ts) {
+      if (!ts) return 'Nunca';
+      try { return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; }
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(showToast.t);
+      showToast.t = setTimeout(() => toast.classList.remove('show'), 3400);
+    }
+
+    function progKey(sesionId, docName) { return String(sesionId) + '::' + String(docName); }
+
+    async function fetchConTimeout(url, options = {}, timeoutMs = 15000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // =========================================================
+    // ACCESO, PERFIL Y PERSISTENCIA LOCAL
     // =========================================================
     function isGuest() { return sessionStorage.getItem('sync_guest') === '1'; }
-    function isLocalOnly() { return getStore().getItem('sync_mode') === 'local'; }
     function getStore() {
       if (sessionStorage.getItem('sync_guest') === '1' || sessionStorage.getItem('sync_mode') === 'local') {
         return sessionStorage;
@@ -1238,30 +1629,28 @@
       return Boolean(resolverUrl(a.code) && a.perfil && a.pin);
     }
 
-    function resolverUrl(code) {
-      const c = String(code || '').trim();
-      if (!c) return '';
-      if (c.startsWith('http://') || c.startsWith('https://')) return c;
-      return SERVIDORES[c.toUpperCase()] || '';
+    function getCacheLimitMB() {
+      const raw = localStorage.getItem('lector_cache_limit_mb');
+      if (raw === null) return 150;
+      const num = Number(raw);
+      return Number.isFinite(num) && num >= 0 ? num : 150;
     }
 
-    function stateKey() { return 'lector_v3_state_' + (getAuth().perfil || 'local').toLowerCase(); }
+    function setCacheLimitMB(mb) {
+      localStorage.setItem('lector_cache_limit_mb', String(mb));
+    }
+
+    function stateKeyV6() { return 'lector_v6_state_' + (getAuth().perfil || 'local').toLowerCase(); }
+    function stateKeyV3Legacy() { return 'lector_v3_state_' + (getAuth().perfil || 'local').toLowerCase(); }
     function uiPrefKey() { return 'lector_v3_ui_' + (getAuth().perfil || 'local').toLowerCase(); }
 
     function saveState() {
       if (!getAuth().perfil) return;
-      getStore().setItem(stateKey(), JSON.stringify(state));
+      getStore().setItem(stateKeyV6(), JSON.stringify(state));
+      updateSyncUI();
     }
 
-    function crearSesionesPorDefecto(ts = 0) {
-      return [
-        { id: 'ses_tfg_gen', carpeta: 'TFG', sesion: 'General', pdfs: [], deleted: false, updatedAt: ts, pinned: false, lastUsedAt: ts, folderPinned: false },
-        { id: 'ses_est_calc', carpeta: 'Estructuras', sesion: 'Cálculos', pdfs: [], deleted: false, updatedAt: ts, pinned: false, lastUsedAt: ts, folderPinned: false },
-        { id: 'ses_est_norm', carpeta: 'Estructuras', sesion: 'Normativa', pdfs: [], deleted: false, updatedAt: ts, pinned: false, lastUsedAt: ts, folderPinned: false }
-      ];
-    }
-
-    function normalizarSesion(s) {
+    function normalizarSesion(s, fromServer = false) {
       const upd = Number(s.updatedAt) || 0;
       return {
         id: String(s.id),
@@ -1270,40 +1659,247 @@
         pdfs: Array.isArray(s.pdfs) ? s.pdfs : [],
         deleted: Boolean(s.deleted),
         updatedAt: upd,
+        baseUpdatedAt: fromServer ? upd : (Number(s.baseUpdatedAt) || 0),
+        dirty: fromServer ? false : Boolean(s.dirty),
         pinned: Boolean(s.pinned),
         lastUsedAt: Number(s.lastUsedAt) || upd,
         folderPinned: Boolean(s.folderPinned)
       };
     }
 
+    function normalizarProgSesion(p, fromServer = false) {
+      const upd = Number(p.updatedAt) || 0;
+      return {
+        sesionId: String(p.sesionId),
+        doc: String(p.doc),
+        pagina: Math.max(1, Number(p.pagina) || 1),
+        updatedAt: upd,
+        baseUpdatedAt: fromServer ? upd : (Number(p.baseUpdatedAt) || 0),
+        dirty: fromServer ? false : Boolean(p.dirty)
+      };
+    }
+
+    function normalizarMarcador(m, fromServer = false) {
+      const upd = Number(m.updatedAt) || 0;
+      return {
+        marcadores: Array.isArray(m.marcadores) ? m.marcadores : [],
+        updatedAt: upd,
+        baseUpdatedAt: fromServer ? upd : (Number(m.baseUpdatedAt) || 0),
+        dirty: fromServer ? false : Boolean(m.dirty)
+      };
+    }
+
+    function normalizarNota(n, fromServer = false) {
+      const upd = Number(n.updatedAt) || 0;
+      return {
+        id: String(n.id),
+        doc: String(n.doc || ''),
+        pagina: Math.max(1, Number(n.pagina) || 1),
+        tipo: String(n.tipo || 'nota'),
+        color: String(n.color || '#facc15'),
+        texto: String(n.texto || ''),
+        rect: n.rect || null,
+        deleted: Boolean(n.deleted),
+        updatedAt: upd,
+        baseUpdatedAt: fromServer ? upd : (Number(n.baseUpdatedAt) || 0),
+        dirty: fromServer ? false : Boolean(n.dirty)
+      };
+    }
+
+    function normalizarDriveFile(d, fromServer = false) {
+      const upd = Number(d.updatedAt) || 0;
+      return {
+        fileId: String(d.fileId || d.id || ''),
+        folderId: String(d.folderId || ''),
+        size: Number(d.size) || 0,
+        updatedAt: upd,
+        baseUpdatedAt: fromServer ? upd : (Number(d.baseUpdatedAt) || 0),
+        dirty: fromServer ? false : Boolean(d.dirty)
+      };
+    }
+
+    function marcarSesionModificada(ses) {
+      if (!ses.dirty) ses.baseUpdatedAt = Number(ses.updatedAt) || 0;
+      ses.updatedAt = Math.max(serverNow(), (Number(ses.updatedAt) || 0) + 1);
+      ses.dirty = true;
+    }
+
+    function marcarProgresoModificado(sesId, docName, pagina) {
+      const k = progKey(sesId, docName);
+      const prev = state.progresoSesion[k];
+      if (!prev) {
+        state.progresoSesion[k] = {
+          sesionId: String(sesId),
+          doc: String(docName),
+          pagina: Math.max(1, Number(pagina) || 1),
+          updatedAt: serverNow(),
+          baseUpdatedAt: 0,
+          dirty: true
+        };
+      } else {
+        if (!prev.dirty) prev.baseUpdatedAt = Number(prev.updatedAt) || 0;
+        prev.pagina = Math.max(1, Number(pagina) || 1);
+        prev.updatedAt = Math.max(serverNow(), (Number(prev.updatedAt) || 0) + 1);
+        prev.dirty = true;
+      }
+    }
+
+    function marcarMarcadoresModificados(docName, lista) {
+      const prev = state.marcadores[docName];
+      if (!prev) {
+        state.marcadores[docName] = { marcadores: lista, updatedAt: serverNow(), baseUpdatedAt: 0, dirty: true };
+      } else {
+        if (!prev.dirty) prev.baseUpdatedAt = Number(prev.updatedAt) || 0;
+        prev.marcadores = lista;
+        prev.updatedAt = Math.max(serverNow(), (Number(prev.updatedAt) || 0) + 1);
+        prev.dirty = true;
+      }
+    }
+
+    function marcarNotaModificada(nota) {
+      if (!nota.dirty) nota.baseUpdatedAt = Number(nota.updatedAt) || 0;
+      nota.updatedAt = Math.max(serverNow(), (Number(nota.updatedAt) || 0) + 1);
+      nota.dirty = true;
+    }
+
+    function registrarDriveFile(docName, meta) {
+      if (!docName || !meta || !(meta.fileId || meta.id)) return;
+      const prev = state.driveFiles[docName];
+      const fileId = String(meta.fileId || meta.id);
+      const folderId = String(meta.folderId || (prev && prev.folderId) || '');
+      const size = Number(meta.size) || (prev && prev.size) || 0;
+      if (!prev) {
+        state.driveFiles[docName] = {
+          fileId,
+          folderId,
+          size,
+          updatedAt: serverNow(),
+          baseUpdatedAt: 0,
+          dirty: true
+        };
+      } else {
+        if (!prev.dirty) prev.baseUpdatedAt = Number(prev.updatedAt) || 0;
+        prev.fileId = fileId;
+        prev.folderId = folderId;
+        prev.size = size;
+        prev.updatedAt = Math.max(serverNow(), (Number(prev.updatedAt) || 0) + 1);
+        prev.dirty = true;
+      }
+    }
+
+    function contarCambiosPendientes() {
+      let c = 0;
+      state.sesiones.forEach((s) => { if (s.dirty) c++; });
+      Object.values(state.progresoSesion).forEach((p) => { if (p && p.dirty) c++; });
+      Object.values(state.marcadores).forEach((m) => { if (m && m.dirty) c++; });
+      state.notas.forEach((n) => { if (n.dirty) c++; });
+      Object.values(state.driveFiles || {}).forEach((d) => { if (d && d.dirty) c++; });
+      return c;
+    }
+
+    function hasDirtyChanges() { return contarCambiosPendientes() > 0; }
+
+    function crearSesionInicial() {
+      return normalizarSesion({
+        id: 'ses_general',
+        carpeta: 'General',
+        sesion: 'Principal',
+        pdfs: [],
+        deleted: false,
+        updatedAt: 0
+      }, true);
+    }
+
     function loadState() {
-      const raw = getStore().getItem(stateKey());
-      if (raw) {
+      const store = getStore();
+      const rawV6 = store.getItem(stateKeyV6());
+      const rawLegacy = !rawV6 ? store.getItem(stateKeyV3Legacy()) : null;
+
+      if (rawV6) {
         try {
-          const parsed = JSON.parse(raw);
+          const parsed = JSON.parse(rawV6);
+          const ps = {};
+          Object.entries(parsed.progresoSesion || {}).forEach(([k, v]) => {
+            if (v && v.sesionId && v.doc) ps[k] = normalizarProgSesion(v, false);
+          });
+          const mk = {};
+          Object.entries(parsed.marcadores || {}).forEach(([doc, v]) => {
+            if (v) mk[doc] = normalizarMarcador(v, false);
+          });
+          const df = {};
+          Object.entries(parsed.driveFiles || {}).forEach(([doc, v]) => {
+            if (v && (v.fileId || v.id)) df[doc] = normalizarDriveFile(v, false);
+          });
           state = {
-            sesiones: Array.isArray(parsed.sesiones) ? parsed.sesiones.map(normalizarSesion) : [],
-            progreso: parsed.progreso || {},
-            notas: Array.isArray(parsed.notas) ? parsed.notas : [],
+            sesiones: Array.isArray(parsed.sesiones) ? parsed.sesiones.map((s) => normalizarSesion(s, false)) : [],
+            progresoSesion: ps,
+            marcadores: mk,
+            notas: Array.isArray(parsed.notas) ? parsed.notas.map((n) => normalizarNota(n, false)) : [],
+            driveFiles: df,
+            driveFolderId: String(parsed.driveFolderId || ''),
+            driveFolderName: String(parsed.driveFolderName || ''),
             activeSessionId: parsed.activeSessionId || null,
             activeDocName: parsed.activeDocName || null,
-            collapsedFolders: parsed.collapsedFolders || {}
+            collapsedFolders: parsed.collapsedFolders || {},
+            syncMeta: parsed.syncMeta || { lastServerRev: 0, lastSyncedAt: 0, clockOffset: 0 }
           };
+        } catch (_) {}
+      } else if (rawLegacy) {
+        try {
+          const parsed = JSON.parse(rawLegacy);
+          const sesiones = Array.isArray(parsed.sesiones) ? parsed.sesiones.map((s) => normalizarSesion(s, true)) : [];
+          const oldProg = parsed.progreso || {};
+          const ps = {};
+          const mk = {};
+          Object.entries(oldProg).forEach(([doc, info]) => {
+            if (info && Array.isArray(info.marcadores) && info.marcadores.length) {
+              mk[doc] = normalizarMarcador({ marcadores: info.marcadores, updatedAt: info.updatedAt || 0 }, true);
+            }
+          });
+          sesiones.forEach((s) => {
+            (s.pdfs || []).forEach((doc) => {
+              const old = oldProg[doc];
+              if (old && old.pagina) {
+                ps[progKey(s.id, doc)] = normalizarProgSesion({
+                  sesionId: s.id, doc, pagina: old.pagina, updatedAt: old.updatedAt || 0
+                }, true);
+              }
+            });
+          });
+          state = {
+            sesiones,
+            progresoSesion: ps,
+            marcadores: mk,
+            notas: Array.isArray(parsed.notas) ? parsed.notas.map((n) => normalizarNota(n, true)) : [],
+            driveFiles: {},
+            driveFolderId: '',
+            driveFolderName: '',
+            activeSessionId: parsed.activeSessionId || null,
+            activeDocName: parsed.activeDocName || null,
+            collapsedFolders: parsed.collapsedFolders || {},
+            syncMeta: { lastServerRev: 0, lastSyncedAt: 0, clockOffset: 0 }
+          };
+          saveState();
         } catch (_) {}
       } else {
         state = {
-          sesiones: crearSesionesPorDefecto(0),
-          progreso: {},
+          sesiones: [crearSesionInicial()],
+          progresoSesion: {},
+          marcadores: {},
           notas: [],
-          activeSessionId: 'ses_tfg_gen',
+          driveFiles: {},
+          driveFolderId: '',
+          driveFolderName: '',
+          activeSessionId: 'ses_general',
           activeDocName: null,
-          collapsedFolders: {}
+          collapsedFolders: {},
+          syncMeta: { lastServerRev: 0, lastSyncedAt: 0, clockOffset: 0 }
         };
       }
 
       const vivas = getActiveSessions();
       if (!vivas.length) {
-        const s = normalizarSesion({ id: uid('ses'), carpeta: 'General', sesion: 'Principal', pdfs: [], deleted: false, updatedAt: 0 });
+        const s = crearSesionInicial();
         state.sesiones.push(s);
         state.activeSessionId = s.id;
       } else if (!vivas.some((s) => s.id === state.activeSessionId)) {
@@ -1334,20 +1930,268 @@
       localStorage.setItem(uiPrefKey(), JSON.stringify({ width: sidebarWidth, pinned: sidebarPinned }));
     }
 
-    function uid(prefix) { return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7); }
-    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
-    function normalizeText(str) { return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
-    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+    // =========================================================
+    // INDEXEDDB: CACHÉ INTELIGENTE (LRU) + MODO INVITADO EN RAM
+    // =========================================================
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open('MiLectorPDF_Lib_v3', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('blobs')) db.createObjectStore('blobs');
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
 
-    function showToast(msg) {
-      toast.textContent = msg;
-      toast.classList.add('show');
-      clearTimeout(showToast.t);
-      showToast.t = setTimeout(() => toast.classList.remove('show'), 3200);
+    const memoryBlobs = new Map();
+
+    async function saveBlobLocal(name, blob, meta = {}) {
+      const now = Date.now();
+      const source = meta.source || (state.driveFiles[name] ? 'drive' : 'local');
+      const fileId = meta.fileId || (state.driveFiles[name] && state.driveFiles[name].fileId) || '';
+      const record = {
+        name,
+        blob,
+        size: blob.size || 0,
+        savedAt: now,
+        lastAccessedAt: now,
+        source,
+        fileId,
+        pinnedOffline: Boolean(meta.pinnedOffline)
+      };
+
+      memoryBlobs.set(name, record);
+      if (isGuest()) return;
+
+      try {
+        const db = await openDB();
+        await new Promise((resolve) => {
+          const tx = db.transaction('blobs', 'readwrite');
+          const store = tx.objectStore('blobs');
+          const existingReq = store.get(name);
+          existingReq.onsuccess = () => {
+            const old = existingReq.result;
+            if (old && old.pinnedOffline && meta.pinnedOffline === undefined) {
+              record.pinnedOffline = true;
+            }
+            store.put(record, name);
+          };
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+        await enforceCacheLimit(name);
+      } catch (_) {}
+    }
+
+    async function getBlobLocal(name) {
+      if (memoryBlobs.has(name)) {
+        const rec = memoryBlobs.get(name);
+        rec.lastAccessedAt = Date.now();
+        return rec.blob;
+      }
+      if (isGuest()) return null;
+      try {
+        const db = await openDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction('blobs', 'readwrite');
+          const store = tx.objectStore('blobs');
+          const req = store.get(name);
+          req.onsuccess = () => {
+            const rec = req.result;
+            if (!rec || !rec.blob) { resolve(null); return; }
+            rec.lastAccessedAt = Date.now();
+            try { store.put(rec, name); } catch (_) {}
+            memoryBlobs.set(name, rec);
+            resolve(rec.blob);
+          };
+          req.onerror = () => resolve(null);
+        });
+      } catch (_) { return null; }
+    }
+
+    async function listLibraryRecords() {
+      const map = new Map();
+      memoryBlobs.forEach((r, k) => {
+        map.set(k, {
+          name: k,
+          size: r.size || (r.blob ? r.blob.size : 0),
+          savedAt: r.savedAt || 0,
+          lastAccessedAt: r.lastAccessedAt || r.savedAt || 0,
+          source: r.source || (state.driveFiles[k] ? 'drive' : 'local'),
+          pinnedOffline: Boolean(r.pinnedOffline)
+        });
+      });
+      if (!isGuest()) {
+        try {
+          const db = await openDB();
+          await new Promise((resolve) => {
+            const tx = db.transaction('blobs', 'readonly');
+            const req = tx.objectStore('blobs').getAll();
+            req.onsuccess = () => {
+              (req.result || []).forEach((it) => {
+                map.set(it.name, {
+                  name: it.name,
+                  size: it.size || (it.blob ? it.blob.size : 0),
+                  savedAt: it.savedAt || 0,
+                  lastAccessedAt: it.lastAccessedAt || it.savedAt || 0,
+                  source: it.source || (state.driveFiles[it.name] ? 'drive' : 'local'),
+                  pinnedOffline: Boolean(it.pinnedOffline)
+                });
+              });
+              resolve();
+            };
+            req.onerror = () => resolve();
+          });
+        } catch (_) {}
+      }
+      return [...map.values()].sort((a, b) => b.lastAccessedAt - a.lastAccessedAt);
+    }
+
+    async function togglePinOffline(name) {
+      if (isGuest()) { showToast('En modo invitado no se guarda caché en disco.'); return; }
+      const db = await openDB();
+      await new Promise((resolve) => {
+        const tx = db.transaction('blobs', 'readwrite');
+        const store = tx.objectStore('blobs');
+        const req = store.get(name);
+        req.onsuccess = () => {
+          const rec = req.result;
+          if (rec) {
+            rec.pinnedOffline = !rec.pinnedOffline;
+            store.put(rec, name);
+            if (memoryBlobs.has(name)) memoryBlobs.get(name).pinnedOffline = rec.pinnedOffline;
+            showToast(rec.pinnedOffline ? `📌 "${name}" protegido en caché offline` : `"${name}" desprotegido`);
+          }
+        };
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    async function deleteBlobLocal(name) {
+      memoryBlobs.delete(name);
+      if (isGuest()) return;
+      try {
+        const db = await openDB();
+        await new Promise((resolve) => {
+          const tx = db.transaction('blobs', 'readwrite');
+          tx.objectStore('blobs').delete(name);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch (_) {}
+    }
+
+    async function clearDriveCacheOnly() {
+      const items = await listLibraryRecords();
+      let removed = 0;
+      for (const it of items) {
+        const backedInDrive = it.source === 'drive' || Boolean(state.driveFiles[it.name]);
+        if (backedInDrive && (!activePdf || activePdf.name !== it.name)) {
+          await deleteBlobLocal(it.name);
+          removed++;
+        }
+      }
+      await renderTabBar();
+      showToast(removed ? `Caché liberada (${removed} PDFs eliminados de disco; siguen en Drive)` : 'No había PDFs de Drive para limpiar');
+    }
+
+    async function enforceCacheLimit(protectedName = '') {
+      if (isGuest()) return;
+      const limitMB = getCacheLimitMB();
+      if (limitMB <= 0) return;
+      const limitBytes = limitMB * 1024 * 1024;
+      const items = await listLibraryRecords();
+      let total = items.reduce((acc, it) => acc + (it.size || 0), 0);
+      if (total <= limitBytes) return;
+
+      // Solo limpiamos automáticamente PDFs con respaldo en Drive que no estén abiertos ni fijados
+      const candidates = items
+        .filter((it) => {
+          const backed = it.source === 'drive' || Boolean(state.driveFiles[it.name]);
+          return backed && !it.pinnedOffline && it.name !== protectedName && (!activePdf || activePdf.name !== it.name);
+        })
+        .sort((a, b) => (a.lastAccessedAt || 0) - (b.lastAccessedAt || 0));
+
+      let evicted = 0;
+      for (const c of candidates) {
+        if (total <= limitBytes) break;
+        await deleteBlobLocal(c.name);
+        total -= (c.size || 0);
+        evicted++;
+      }
+      if (evicted > 0) {
+        renderTabBar();
+      }
+    }
+
+    async function clearAllBlobs() {
+      memoryBlobs.clear();
+      try {
+        const db = await openDB();
+        const tx = db.transaction('blobs', 'readwrite');
+        tx.objectStore('blobs').clear();
+      } catch (_) {}
     }
 
     // =========================================================
-    // PANTALLA DE BIENVENIDA / LOGIN EN 2 PASOS
+    // ESTADO VISUAL DE SINCRONIZACIÓN
+    // =========================================================
+    function updateSyncUI(overrideState = null) {
+      const auth = getAuth();
+      const pending = contarCambiosPendientes();
+      let st = overrideState;
+
+      if (!st) {
+        if (auth.mode === 'local') st = 'local';
+        else if (isSyncing) st = 'syncing';
+        else if (!navigator.onLine) st = 'offline';
+        else if (pending > 0) st = 'pending';
+        else if (lastSyncState === 'error') st = 'error';
+        else st = 'ok';
+      }
+
+      let label = 'Listo';
+      let dotColor = 'var(--ok)';
+      if (st === 'local') { label = 'Solo local'; dotColor = 'var(--muted)'; }
+      else if (st === 'syncing') { label = 'Sincronizando...'; dotColor = 'var(--accent)'; }
+      else if (st === 'offline') { label = pending > 0 ? `Sin red (${pending})` : 'Sin red'; dotColor = 'var(--danger)'; }
+      else if (st === 'pending') { label = `${pending} sin subir`; dotColor = 'var(--warn)'; }
+      else if (st === 'error') { label = pending > 0 ? `Reintentar (${pending})` : 'Error sync'; dotColor = 'var(--danger)'; }
+      else {
+        const hora = state.syncMeta && state.syncMeta.lastSyncedAt ? formatHora(state.syncMeta.lastSyncedAt) : '';
+        label = hora ? `Al día · ${hora}` : 'Al día';
+        dotColor = 'var(--ok)';
+      }
+
+      const cls = 'sync-pill state-' + (st === 'local' ? 'idle' : st);
+      ['sync-pill-sb', 'sync-pill-top'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.className = cls;
+      });
+      document.getElementById('sync-pill-text').textContent = label;
+      document.getElementById('sync-pill-top-text').textContent = label;
+      const rDot = document.getElementById('rail-sync-dot');
+      if (rDot) rDot.style.background = dotColor;
+
+      const mSync = document.getElementById('m-sync');
+      if (mSync && !isSyncing) mSync.textContent = pending > 0 ? `☁ (${pending})` : '☁ Sync';
+    }
+
+    function scheduleAutoSync(delayMs = 5000) {
+      const auth = getAuth();
+      if (auth.mode === 'local' || !hasActiveAuth()) return;
+      clearTimeout(autoSyncTimer);
+      autoSyncTimer = setTimeout(() => {
+        if (navigator.onLine && hasDirtyChanges() && !isSyncing) {
+          sincronizar({ silent: true, reason: 'debounce' });
+        }
+      }, delayMs);
+    }
+
+    // =========================================================
+    // PANTALLA DE ACCESO (NEUTRA)
     // =========================================================
     function setAuthError(msg = '') {
       authError.textContent = msg;
@@ -1360,14 +2204,7 @@
       document.getElementById('auth-step-2').classList.toggle('active', stepNum === 2);
       document.getElementById('pill-step-1').classList.toggle('active', stepNum === 1);
       document.getElementById('pill-step-2').classList.toggle('active', stepNum === 2);
-      if (stepNum === 1) {
-        setTimeout(() => document.getElementById('aw-server').focus(), 40);
-      } else {
-        document.getElementById('aw-server-label').textContent = pendingServerCode.length > 26
-          ? pendingServerCode.slice(0, 26) + '...'
-          : pendingServerCode;
-        setTimeout(() => document.getElementById('aw-profile').focus(), 40);
-      }
+      setTimeout(() => document.getElementById(stepNum === 1 ? 'aw-server' : 'aw-profile').focus(), 40);
     }
 
     function switchAuthTab(tab) {
@@ -1380,11 +2217,11 @@
     }
 
     function showAuthOverlay(options = {}) {
-      const params = new URLSearchParams(window.location.search);
-      const urlServer = params.get('s') || '';
-      const savedCode = options.serverCode || urlServer || getAuth().code || '';
-      pendingServerCode = savedCode;
-      document.getElementById('aw-server').value = savedCode;
+      const initialCode = options.serverCode || '';
+      pendingServerCode = initialCode;
+      document.getElementById('aw-server').value = initialCode;
+      document.getElementById('aw-profile').value = '';
+      document.getElementById('aw-pin').value = '';
 
       if (options.prefillAdmin) {
         document.getElementById('aw-admin-profile').value = options.prefillAdmin.perfil || '';
@@ -1395,11 +2232,11 @@
       }
 
       authOverlay.classList.add('show');
-      if (options.startTab === 'create' && resolverUrl(savedCode)) {
+      if (options.startTab === 'create' && resolverUrl(initialCode)) {
         showAuthStep(2);
         switchAuthTab('create');
         setTimeout(() => document.getElementById('aw-new-profile').focus(), 50);
-      } else if (options.startStep === 2 && resolverUrl(savedCode)) {
+      } else if (options.startStep === 2 && resolverUrl(initialCode)) {
         showAuthStep(2);
         switchAuthTab('login');
       } else {
@@ -1433,80 +2270,143 @@
       }
     }
 
-    function cerrarSesionLocal(soloCerrar = true) {
+    function cerrarSesionLocal() {
       sessionStorage.removeItem('sync_guest');
       sessionStorage.removeItem('sync_mode');
       sessionStorage.removeItem('sync_code');
       sessionStorage.removeItem('sync_perfil');
       sessionStorage.removeItem('sync_pin');
-      if (soloCerrar) {
-        const lastCode = localStorage.getItem('sync_code') || '';
-        localStorage.removeItem('sync_mode');
-        localStorage.removeItem('sync_pin');
-        localStorage.removeItem('sync_perfil');
-        // Conservamos sync_code para comodidad, pero la pantalla pide/confirma el servidor igual
-        showAuthOverlay({ serverCode: lastCode, startStep: 1 });
-      }
+      localStorage.removeItem('sync_mode');
+      localStorage.removeItem('sync_code');
+      localStorage.removeItem('sync_pin');
+      localStorage.removeItem('sync_perfil');
+      showAuthOverlay({ serverCode: '', startStep: 1 });
     }
 
     document.getElementById('aw-next-btn').addEventListener('click', () => {
       const val = document.getElementById('aw-server').value.trim();
-      if (!val) { setAuthError('Escribe la clave de servidor (por ejemplo: tfg) o pega una URL /exec.'); return; }
+      if (!val) { setAuthError('Introduce la clave del servidor o una URL válida.'); return; }
       if (!resolverUrl(val)) {
-        setAuthError('Clave de servidor no reconocida. Si usas tu hoja personal escribe "tfg" o pega la URL completa que termina en /exec.');
+        setAuthError('Clave de servidor no válida. Comprueba la clave o pega una URL completa (/exec).');
         return;
       }
       pendingServerCode = val;
       showAuthStep(2);
     });
-
     document.getElementById('aw-server').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') document.getElementById('aw-next-btn').click();
     });
-
     document.getElementById('aw-change-server').addEventListener('click', () => showAuthStep(1));
     document.getElementById('aw-tab-login').addEventListener('click', () => switchAuthTab('login'));
     document.getElementById('aw-tab-create').addEventListener('click', () => switchAuthTab('create'));
-
     document.getElementById('aw-local-only').addEventListener('click', async () => {
       guardarSesionAuth('', 'Local', '', false, 'local');
       hideAuthOverlay();
       await inicializarPerfil(false);
-      showToast('Modo solo local activo (sin sincronización)');
+      showToast('Modo solo local activo');
     });
+
+    function aplicarSnapshotServidor(data, sentTimes = null) {
+      updateClockOffset(data.serverTime);
+      if (data.serverRev !== undefined) {
+        state.syncMeta.lastServerRev = Number(data.serverRev) || state.syncMeta.lastServerRev;
+      }
+      state.syncMeta.lastSyncedAt = Number(data.serverTime) || Date.now();
+      if (data.driveFolderId !== undefined) state.driveFolderId = String(data.driveFolderId || '');
+      if (data.driveFolderName !== undefined) state.driveFolderName = String(data.driveFolderName || '');
+
+      if (data.upToDate) {
+        saveState();
+        return;
+      }
+
+      // Sesiones
+      const srvSesMap = new Map();
+      (data.sesiones || []).forEach((s) => srvSesMap.set(String(s.id), normalizarSesion(s, true)));
+      const mergedSes = [];
+      state.sesiones.forEach((localS) => {
+        const sentAt = sentTimes && sentTimes.sesiones.get(localS.id);
+        if (localS.dirty && (!sentAt || localS.updatedAt > sentAt)) {
+          mergedSes.push(localS);
+          srvSesMap.delete(localS.id);
+        }
+      });
+      srvSesMap.forEach((s) => mergedSes.push(s));
+      if (mergedSes.length > 0) state.sesiones = mergedSes;
+
+      // Progreso por sesión + PDF
+      const nextProg = {};
+      Object.entries(data.progresoSesion || {}).forEach(([k, v]) => {
+        nextProg[k] = normalizarProgSesion(v, true);
+      });
+      Object.entries(state.progresoSesion).forEach(([k, localP]) => {
+        const sentAt = sentTimes && sentTimes.progreso.get(k);
+        if (localP && localP.dirty && (!sentAt || localP.updatedAt > sentAt)) nextProg[k] = localP;
+      });
+      state.progresoSesion = nextProg;
+
+      // Marcadores compartidos
+      const nextMarc = {};
+      Object.entries(data.marcadores || {}).forEach(([doc, v]) => {
+        nextMarc[doc] = normalizarMarcador(v, true);
+      });
+      Object.entries(state.marcadores).forEach(([doc, localM]) => {
+        const sentAt = sentTimes && sentTimes.marcadores.get(doc);
+        if (localM && localM.dirty && (!sentAt || localM.updatedAt > sentAt)) nextMarc[doc] = localM;
+      });
+      state.marcadores = nextMarc;
+
+      // Notas compartidas
+      const srvNotasMap = new Map();
+      (data.notas || []).forEach((n) => srvNotasMap.set(String(n.id), normalizarNota(n, true)));
+      const mergedNotas = [];
+      state.notas.forEach((localN) => {
+        const sentAt = sentTimes && sentTimes.notas.get(localN.id);
+        if (localN.dirty && (!sentAt || localN.updatedAt > sentAt)) {
+          mergedNotas.push(localN);
+          srvNotasMap.delete(localN.id);
+        }
+      });
+      srvNotasMap.forEach((n) => mergedNotas.push(n));
+      state.notas = mergedNotas;
+
+      // Mapa Drive_Archivos
+      const nextDF = {};
+      Object.entries(data.driveFiles || {}).forEach(([doc, v]) => {
+        if (v && v.fileId) nextDF[doc] = normalizarDriveFile(v, true);
+      });
+      Object.entries(state.driveFiles || {}).forEach(([doc, localD]) => {
+        const sentAt = sentTimes && sentTimes.driveFiles.get(doc);
+        if (localD && localD.dirty && (!sentAt || localD.updatedAt > sentAt)) nextDF[doc] = localD;
+      });
+      state.driveFiles = nextDF;
+
+      const vivas = getActiveSessions();
+      if (vivas.length && !vivas.some((s) => s.id === state.activeSessionId)) {
+        state.activeSessionId = vivas[0].id;
+      }
+      saveState();
+    }
 
     async function ejecutarLogin(code, perfil, pin, guest) {
       const url = resolverUrl(code);
-      if (!url) throw new Error('Servidor inválido.');
-      if (!perfil || !pin) throw new Error('Rellena tu nombre de perfil y tu contraseña.');
+      if (!url) throw new Error('Servidor no válido.');
+      if (!perfil || !pin) throw new Error('Introduce tu perfil y contraseña.');
 
-      const res = await fetch(`${url}?perfil=${encodeURIComponent(perfil)}&pin=${encodeURIComponent(pin)}`);
+      const res = await fetchConTimeout(`${url}?perfil=${encodeURIComponent(perfil)}&pin=${encodeURIComponent(pin)}`, {}, 14000);
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || 'Perfil o contraseña incorrectos');
 
-      if (!data.apiVersion || data.apiVersion < 4) {
-        throw new Error('Tu URL de Apps Script sigue en la versión antigua. Actualiza el código y publica una Nueva versión en Gestionar implementaciones.');
+      if (!data.apiVersion || data.apiVersion < 7) {
+        throw new Error('Actualiza el código de Google Apps Script a v7 y publica una Nueva versión en Gestionar implementaciones.');
       }
 
       guardarSesionAuth(code, data.perfil || perfil, pin, guest, 'cloud');
       loadState();
-
-      if (Array.isArray(data.sesiones) && data.sesiones.length > 0) {
-        state.sesiones = data.sesiones.map(normalizarSesion);
-      } else if (state.sesiones.length === 0) {
-        state.sesiones = crearSesionesPorDefecto(0);
-      }
-      if (data.progreso) state.progreso = data.progreso;
-      if (Array.isArray(data.notas)) state.notas = data.notas;
-      saveState();
-
+      aplicarSnapshotServidor(data, null);
       hideAuthOverlay();
       await inicializarPerfil(false);
-      if (data.apiVersion < 5) {
-        showToast(`Conectado (${perfil}). Nota: actualiza Apps Script a v5 para sincronizar fijados.`);
-      } else {
-        showToast(`☁ Bienvenido, ${data.perfil || perfil}`);
-      }
+      showToast(`☁ Conectado (${data.perfil || perfil})`);
     }
 
     document.getElementById('aw-login-btn').addEventListener('click', async () => {
@@ -1520,13 +2420,12 @@
       try {
         await ejecutarLogin(pendingServerCode, perfil, pin, guest);
       } catch (err) {
-        setAuthError(err.message);
+        setAuthError(err.name === 'AbortError' ? 'Tiempo de espera agotado. Revisa tu conexión.' : err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = 'Entrar y sincronizar';
       }
     });
-
     document.getElementById('aw-pin').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') document.getElementById('aw-login-btn').click();
     });
@@ -1541,28 +2440,22 @@
       const guest = document.getElementById('aw-new-guest').checked;
 
       setAuthError('');
-      if (!nuevoNombre || !nuevoPin) { setAuthError('Indica el nombre y contraseña del nuevo perfil.'); return; }
-      if (!adminPerfil || !adminPin) { setAuthError('Indica el perfil administrador y su contraseña para autorizar el alta.'); return; }
+      if (!nuevoNombre || !nuevoPin) { setAuthError('Indica el nombre y la contraseña del nuevo perfil.'); return; }
+      if (!adminPerfil || !adminPin) { setAuthError('Indica el perfil y la contraseña de autorización.'); return; }
 
       btn.disabled = true;
       btn.textContent = 'Creando perfil...';
       try {
-        const res = await fetch(url, {
+        const res = await fetchConTimeout(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'create_profile',
-            adminPerfil,
-            adminPin,
-            perfil: nuevoNombre,
-            pin: nuevoPin
-          })
-        });
+          body: JSON.stringify({ action: 'create_profile', adminPerfil, adminPin, perfil: nuevoNombre, pin: nuevoPin })
+        }, 14000);
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'No se pudo crear el perfil');
         await ejecutarLogin(pendingServerCode, nuevoNombre, nuevoPin, guest);
       } catch (err) {
-        setAuthError(err.message);
+        setAuthError(err.name === 'AbortError' ? 'Tiempo de espera agotado.' : err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = 'Crear perfil y entrar';
@@ -1570,83 +2463,284 @@
     });
 
     // =========================================================
-    // INDEXEDDB: BIBLIOTECA LOCAL ÚNICA
+    // GOOGLE DRIVE API CLIENTE (EXPLORAR, SUBIR, DESCARGAR POR TROZOS)
     // =========================================================
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open('MiLectorPDF_Lib_v3', 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains('blobs')) db.createObjectStore('blobs');
+    async function drivePost(payload, timeoutMs = 25000) {
+      const auth = getAuth();
+      if (auth.mode === 'local') throw new Error('Estás en modo solo local.');
+      const url = resolverUrl(auth.code);
+      if (!url || !auth.perfil || !auth.pin) throw new Error('Inicia sesión en un servidor primero.');
+      const res = await fetchConTimeout(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, perfil: auth.perfil, pin: auth.pin })
+      }, timeoutMs);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Error en Google Drive');
+      return data;
+    }
+
+    async function vincularCarpetaMadre(rawLinkOrId) {
+      const data = await drivePost({ action: 'set_drive_folder', folderUrlOrId: rawLinkOrId }, 20000);
+      state.driveFolderId = data.driveFolderId || '';
+      state.driveFolderName = data.driveFolderName || '';
+      if (data.serverRev) state.syncMeta.lastServerRev = Number(data.serverRev);
+      saveState();
+      return data;
+    }
+
+    async function abrirExploradorDrive(folderId = '') {
+      const auth = getAuth();
+      if (auth.mode === 'local') {
+        showToast('Google Drive solo está disponible con un perfil en la nube.');
+        return;
+      }
+      const modal = document.getElementById('drive-modal');
+      modal.showModal();
+      document.getElementById('drive-filter-input').value = '';
+
+      if (!state.driveFolderId) {
+        document.getElementById('drive-setup-box').hidden = false;
+        document.getElementById('drive-explorer-box').hidden = true;
+        document.getElementById('drive-change-mother-btn').hidden = true;
+        document.getElementById('drive-quick-link').value = '';
+        return;
+      }
+
+      document.getElementById('drive-setup-box').hidden = true;
+      document.getElementById('drive-explorer-box').hidden = false;
+      document.getElementById('drive-change-mother-btn').hidden = false;
+      await cargarCarpetaDrive(folderId || driveView.folderId || state.driveFolderId);
+    }
+
+    async function cargarCarpetaDrive(folderId) {
+      const listEl = document.getElementById('drive-list');
+      listEl.innerHTML = '<div class="empty-mini">Cargando contenido de Google Drive...</div>';
+      try {
+        const data = await drivePost({ action: 'drive_list', folderId: folderId || state.driveFolderId }, 20000);
+        driveView = {
+          folderId: data.folderId,
+          folderName: data.folderName,
+          path: data.path || [],
+          folders: data.folders || [],
+          files: data.files || []
         };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        if (data.folderId === state.driveFolderId && data.folderName) {
+          state.driveFolderName = data.folderName;
+          saveState();
+        }
+        renderDriveBreadcrumbs();
+        await renderDriveList();
+      } catch (err) {
+        listEl.innerHTML = `<div class="empty-mini" style="color:#fca5a5;">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function renderDriveBreadcrumbs() {
+      const wrap = document.getElementById('drive-breadcrumbs');
+      wrap.innerHTML = '';
+      (driveView.path || []).forEach((crumb, idx) => {
+        if (idx > 0) {
+          const sep = document.createElement('span');
+          sep.textContent = '›';
+          wrap.appendChild(sep);
+        }
+        const isLast = idx === driveView.path.length - 1;
+        if (isLast) {
+          const sp = document.createElement('span');
+          sp.className = 'crumb-current';
+          sp.textContent = (idx === 0 ? '🏠 ' : '📁 ') + crumb.name;
+          wrap.appendChild(sp);
+        } else {
+          const btn = document.createElement('button');
+          btn.className = 'crumb-btn';
+          btn.textContent = (idx === 0 ? '🏠 ' : '') + crumb.name;
+          btn.addEventListener('click', () => cargarCarpetaDrive(crumb.id));
+          wrap.appendChild(btn);
+        }
       });
     }
 
-    const memoryBlobs = new Map();
+    async function renderDriveList() {
+      const listEl = document.getElementById('drive-list');
+      listEl.innerHTML = '';
+      const q = normalizeText(document.getElementById('drive-filter-input').value.trim());
+      const cachedSet = new Set((await listLibraryRecords()).map((r) => r.name));
 
-    async function saveBlobLocal(name, blob) {
-      memoryBlobs.set(name, blob);
-      if (isGuest()) return;
-      try {
-        const db = await openDB();
-        const tx = db.transaction('blobs', 'readwrite');
-        tx.objectStore('blobs').put({ name, blob, size: blob.size, savedAt: Date.now() }, name);
-      } catch (_) {}
-    }
+      const folders = (driveView.folders || []).filter((f) => !q || normalizeText(f.name).includes(q));
+      const files = (driveView.files || []).filter((f) => !q || normalizeText(f.name).includes(q));
 
-    async function getBlobLocal(name) {
-      if (memoryBlobs.has(name)) return memoryBlobs.get(name);
-      if (isGuest()) return null;
-      try {
-        const db = await openDB();
-        return await new Promise((resolve) => {
-          const tx = db.transaction('blobs', 'readonly');
-          const req = tx.objectStore('blobs').get(name);
-          req.onsuccess = () => resolve(req.result ? req.result.blob : null);
-          req.onerror = () => resolve(null);
-        });
-      } catch (_) { return null; }
-    }
-
-    async function listLibraryBlobs() {
-      const map = new Map();
-      memoryBlobs.forEach((b, k) => map.set(k, { name: k, size: b.size || 0 }));
-      if (!isGuest()) {
-        try {
-          const db = await openDB();
-          await new Promise((resolve) => {
-            const tx = db.transaction('blobs', 'readonly');
-            const req = tx.objectStore('blobs').getAll();
-            req.onsuccess = () => {
-              (req.result || []).forEach((it) => map.set(it.name, { name: it.name, size: it.size || 0 }));
-              resolve();
-            };
-            req.onerror = () => resolve();
-          });
-        } catch (_) {}
+      if (!folders.length && !files.length) {
+        listEl.innerHTML = '<div class="empty-mini">Esta carpeta está vacía (o no hay PDFs que coincidan).</div>';
+        return;
       }
-      return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+
+      folders.forEach((f) => {
+        const row = document.createElement('div');
+        row.className = 'lib-item clickable';
+        row.innerHTML = `
+          <div class="lib-item-main">
+            <span class="lib-item-title">📁 ${escapeHtml(f.name)}</span>
+            <span class="lib-item-sub">Subcarpeta de Drive</span>
+          </div>
+          <span style="color:var(--muted); font-size:12px;">Abrir →</span>
+        `;
+        row.addEventListener('click', () => cargarCarpetaDrive(f.id));
+        listEl.appendChild(row);
+      });
+
+      files.forEach((f) => {
+        const inCache = cachedSet.has(f.name);
+        const row = document.createElement('div');
+        row.className = 'lib-item';
+        row.innerHTML = `
+          <div class="lib-item-main">
+            <span class="lib-item-title" title="${escapeHtml(f.name)}">📄 ${escapeHtml(f.name)}</span>
+            <span class="lib-item-sub">
+              <span>${formatMB(f.size)}</span>
+              <span class="tag-pill ${inCache ? 'cached' : 'drive'}">${inCache ? '💾 En caché' : '☁ Bajo demanda'}</span>
+            </span>
+          </div>
+        `;
+        const openBtn = document.createElement('button');
+        openBtn.className = 'sm primary';
+        openBtn.textContent = 'Abrir';
+        openBtn.addEventListener('click', async () => {
+          registrarDriveFile(f.name, { fileId: f.id, folderId: f.folderId, size: f.size });
+          saveState();
+          document.getElementById('drive-modal').close();
+          await agregarPdfASesion(f.name, null, true);
+        });
+        row.appendChild(openBtn);
+        listEl.appendChild(row);
+      });
     }
 
-    async function deleteBlobLocal(name) {
-      memoryBlobs.delete(name);
-      if (isGuest()) return;
-      try {
-        const db = await openDB();
-        const tx = db.transaction('blobs', 'readwrite');
-        tx.objectStore('blobs').delete(name);
-      } catch (_) {}
+    async function subirArchivoADrive(file, targetFolderId = '', subfolderName = '', onProgress = null) {
+      const totalSize = file.size;
+      const fileName = file.name;
+
+      // Subida directa rápida para archivos <= 4 MB
+      if (totalSize <= UPLOAD_SIMPLE_MAX) {
+        if (onProgress) onProgress(20, `Subiendo ${fileName} (${formatMB(totalSize)})...`);
+        const buf = await file.arrayBuffer();
+        const b64 = arrayBufferToBase64(buf);
+        const data = await drivePost({
+          action: 'drive_upload_simple',
+          folderId: targetFolderId || state.driveFolderId,
+          subfolderName,
+          fileName,
+          dataBase64: b64
+        }, 45000);
+        if (onProgress) onProgress(100, `Subido ${fileName}`);
+        return data.file;
+      }
+
+      // Subida reanudable por bloques de 2 MB para archivos medianos/pesados
+      if (onProgress) onProgress(3, `Iniciando subida de ${fileName} (${formatMB(totalSize)})...`);
+      const init = await drivePost({
+        action: 'drive_upload_init',
+        folderId: targetFolderId || state.driveFolderId,
+        subfolderName,
+        fileName,
+        totalSize
+      }, 25000);
+
+      let start = 0;
+      let uploadedFile = null;
+      while (start < totalSize) {
+        const end = Math.min(start + UPLOAD_CHUNK_BYTES, totalSize);
+        const sliceBuf = await file.slice(start, end).arrayBuffer();
+        const b64 = arrayBufferToBase64(sliceBuf);
+        const pct = Math.min(99, Math.round((end / totalSize) * 100));
+        if (onProgress) onProgress(pct, `Subiendo ${fileName} (${formatMB(end)} / ${formatMB(totalSize)})`);
+
+        const chunkResp = await drivePost({
+          action: 'drive_upload_chunk',
+          uploadUrl: init.uploadUrl,
+          folderId: init.folderId,
+          fileName,
+          start,
+          totalSize,
+          dataBase64: b64
+        }, 45000);
+
+        if (chunkResp.done) {
+          uploadedFile = chunkResp.file;
+          break;
+        }
+        start = chunkResp.nextStart || end;
+      }
+
+      if (!uploadedFile || !uploadedFile.id) {
+        throw new Error('La subida terminó sin confirmación de ID por parte de Drive.');
+      }
+      if (onProgress) onProgress(100, `Subido ${fileName}`);
+      return uploadedFile;
     }
 
-    async function clearAllBlobs() {
-      memoryBlobs.clear();
-      try {
-        const db = await openDB();
-        const tx = db.transaction('blobs', 'readwrite');
-        tx.objectStore('blobs').clear();
-      } catch (_) {}
+    async function descargarPdfDesdeDrive(docName, tokenId) {
+      let meta = state.driveFiles[docName];
+      const dlTitle = document.getElementById('dl-title');
+      const dlSub = document.getElementById('dl-subtitle');
+      const dlBar = document.getElementById('dl-bar');
+
+      emptyState.hidden = true;
+      missingCard.hidden = true;
+      pagesContainer.hidden = true;
+      downloadCard.hidden = false;
+      dlTitle.textContent = `Descargando "${docName}"`;
+      dlSub.textContent = 'Buscando archivo en Google Drive...';
+      dlBar.style.width = '4%';
+
+      // Si aún no teníamos el fileId guardado, lo buscamos en la carpeta madre por nombre
+      if (!meta || !meta.fileId) {
+        const found = await drivePost({ action: 'drive_find', doc: docName }, 25000);
+        if (tokenId !== downloadToken) return null;
+        if (!found.found || !found.file) {
+          throw new Error('NOT_FOUND_IN_DRIVE');
+        }
+        registrarDriveFile(docName, found.file);
+        saveState();
+        scheduleAutoSync(4000);
+        meta = state.driveFiles[docName];
+      }
+
+      const parts = [];
+      let offset = 0;
+      let totalSize = meta.size || 0;
+      let done = false;
+
+      while (!done) {
+        if (tokenId !== downloadToken) return null;
+        const pctBefore = totalSize > 0 ? Math.round((offset / totalSize) * 100) : 10;
+        dlSub.textContent = totalSize > 0
+          ? `Descargando desde Google Drive... ${formatMB(offset)} / ${formatMB(totalSize)} (${pctBefore}%)`
+          : 'Descargando primer bloque desde Google Drive...';
+        dlBar.style.width = Math.max(8, pctBefore) + '%';
+
+        const chunk = await drivePost({
+          action: 'drive_download',
+          fileId: meta.fileId,
+          offset,
+          length: DOWNLOAD_CHUNK_BYTES
+        }, 45000);
+
+        if (tokenId !== downloadToken) return null;
+        if (chunk.totalSize) totalSize = Number(chunk.totalSize);
+        if (chunk.dataBase64) parts.push(base64ToUint8Array(chunk.dataBase64));
+        offset = Number(chunk.nextOffset) || (offset + Number(chunk.chunkSize || 0));
+        done = Boolean(chunk.done) || (totalSize > 0 && offset >= totalSize) || !chunk.chunkSize;
+
+        const pctAfter = totalSize > 0 ? Math.min(100, Math.round((offset / totalSize) * 100)) : 100;
+        dlBar.style.width = pctAfter + '%';
+        dlSub.textContent = `Descargando... ${formatMB(offset)} / ${formatMB(totalSize)} (${pctAfter}%)`;
+      }
+
+      const blob = new Blob(parts, { type: 'application/pdf' });
+      await saveBlobLocal(docName, blob, { source: 'drive', fileId: meta.fileId });
+      downloadCard.hidden = true;
+      return blob;
     }
 
     // =========================================================
@@ -1764,7 +2858,7 @@
     });
 
     // =========================================================
-    // CARPETAS Y SESIONES: FIJADO, ÚLTIMO USO, EDICIÓN Y DRAG & DROP
+    // CARPETAS, SESIONES Y PROGRESO INDEPENDIENTE POR SESIÓN
     // =========================================================
     function getActiveSessions() { return state.sesiones.filter((s) => !s.deleted); }
     function getCurrentSession() { return getActiveSessions().find((s) => s.id === state.activeSessionId) || getActiveSessions()[0] || null; }
@@ -1775,22 +2869,28 @@
       return getActiveSessions().some((s) => (s.carpeta || 'General') === folderName && Boolean(s.folderPinned));
     }
 
-    function getDocProgress(docName) {
-      if (!state.progreso[docName]) state.progreso[docName] = { pagina: 1, marcadores: [], updatedAt: 0 };
-      return state.progreso[docName];
+    function getSessionDocPage(sesId, docName) {
+      if (!sesId || !docName) return 1;
+      const entry = state.progresoSesion[progKey(sesId, docName)];
+      return entry ? Math.max(1, Number(entry.pagina) || 1) : 1;
+    }
+
+    function getDocBookmarks(docName) {
+      if (!docName || !state.marcadores[docName]) return [];
+      return state.marcadores[docName].marcadores || [];
     }
 
     function toggleFolderPin(folderName) {
       const nextPin = !isFolderPinned(folderName);
-      const now = Date.now();
       getActiveSessions().forEach((s) => {
         if ((s.carpeta || 'General') === folderName) {
           s.folderPinned = nextPin;
-          s.updatedAt = now;
+          marcarSesionModificada(s);
         }
       });
       saveState();
       renderFoldersTree();
+      scheduleAutoSync(4000);
       showToast(nextPin ? `📌 Carpeta "${folderName}" fijada arriba` : `Carpeta "${folderName}" desfijada`);
     }
 
@@ -1798,9 +2898,10 @@
       const ses = state.sesiones.find((s) => s.id === sesId);
       if (!ses) return;
       ses.pinned = !ses.pinned;
-      ses.updatedAt = Date.now();
+      marcarSesionModificada(ses);
       saveState();
       renderFoldersTree();
+      scheduleAutoSync(4000);
       showToast(ses.pinned ? `📌 Sesión "${ses.sesion}" fijada arriba` : `Sesión "${ses.sesion}" desfijada`);
     }
 
@@ -1809,14 +2910,14 @@
       if (!ses) return;
       const dest = (targetFolder || 'General').trim();
       if ((ses.carpeta || 'General') === dest) return;
-      const now = Date.now();
       ses.carpeta = dest;
       ses.folderPinned = isFolderPinned(dest);
-      ses.lastUsedAt = now;
-      ses.updatedAt = now;
+      ses.lastUsedAt = serverNow();
+      marcarSesionModificada(ses);
       state.collapsedFolders[dest] = false;
       saveState();
       renderFoldersTree();
+      scheduleAutoSync(4000);
       showToast(`"${ses.sesion}" movida a "${dest}"`);
     }
 
@@ -1829,6 +2930,7 @@
       const fIn = document.getElementById('fs-folder-input');
       const sIn = document.getElementById('fs-session-input');
       const dl = document.getElementById('fs-folders-datalist');
+      const driveWrap = document.getElementById('fs-drive-create-wrap');
 
       dl.innerHTML = '';
       getUniqueFolders().forEach((f) => {
@@ -1837,22 +2939,28 @@
         dl.appendChild(opt);
       });
 
+      const canCreateInDrive = Boolean(state.driveFolderId && getAuth().mode !== 'local');
+
       if (ctx.mode === 'rename-folder') {
         title.textContent = 'Renombrar carpeta';
         fWrap.hidden = false;
         sWrap.hidden = true;
+        driveWrap.hidden = true;
         fIn.value = ctx.oldFolder;
         sIn.value = '';
       } else if (ctx.mode === 'edit-session') {
         title.textContent = 'Editar o mover sesión';
         fWrap.hidden = false;
         sWrap.hidden = false;
+        driveWrap.hidden = true;
         fIn.value = ctx.session.carpeta;
         sIn.value = ctx.session.sesion;
       } else {
         title.textContent = ctx.defaultFolder ? `Nueva sesión en "${ctx.defaultFolder}"` : 'Nueva carpeta y sesión';
         fWrap.hidden = false;
         sWrap.hidden = false;
+        driveWrap.hidden = !canCreateInDrive || Boolean(ctx.defaultFolder);
+        document.getElementById('fs-drive-create-check').checked = true;
         fIn.value = ctx.defaultFolder || '';
         sIn.value = '';
       }
@@ -1862,11 +2970,11 @@
     }
 
     document.getElementById('fs-cancel').addEventListener('click', () => document.getElementById('fs-modal').close());
-    document.getElementById('fs-save').addEventListener('click', () => {
+    document.getElementById('fs-save').addEventListener('click', async () => {
       if (!fsModalCtx) return;
       const carpeta = document.getElementById('fs-folder-input').value.trim();
       const sesion = document.getElementById('fs-session-input').value.trim();
-      const now = Date.now();
+      const now = serverNow();
 
       if (!carpeta) { showToast('Escribe un nombre para la carpeta'); return; }
 
@@ -1878,7 +2986,7 @@
             if ((s.carpeta || 'General') === oldName) {
               s.carpeta = carpeta;
               if (wasPinned) s.folderPinned = true;
-              s.updatedAt = now;
+              marcarSesionModificada(s);
             }
           });
           if (oldName in state.collapsedFolders) {
@@ -1887,6 +2995,7 @@
           }
           saveState();
           renderFoldersTree();
+          scheduleAutoSync(4000);
           showToast(`Carpeta renombrada a "${carpeta}"`);
         }
       } else if (fsModalCtx.mode === 'edit-session') {
@@ -1894,33 +3003,45 @@
         const oldFolder = fsModalCtx.session.carpeta;
         fsModalCtx.session.carpeta = carpeta;
         fsModalCtx.session.sesion = sesion;
-        if (oldFolder !== carpeta) {
-          fsModalCtx.session.folderPinned = isFolderPinned(carpeta);
-        }
+        if (oldFolder !== carpeta) fsModalCtx.session.folderPinned = isFolderPinned(carpeta);
         fsModalCtx.session.lastUsedAt = now;
-        fsModalCtx.session.updatedAt = now;
+        marcarSesionModificada(fsModalCtx.session);
         state.collapsedFolders[carpeta] = false;
         saveState();
         renderFoldersTree();
+        scheduleAutoSync(4000);
         showToast(`Sesión actualizada: ${carpeta} › ${sesion}`);
       } else {
         if (!sesion) { showToast('Escribe un nombre para la sesión'); return; }
-        const nueva = normalizarSesion({
+        const crearEnDrive = !document.getElementById('fs-drive-create-wrap').hidden &&
+          document.getElementById('fs-drive-create-check').checked &&
+          state.driveFolderId && navigator.onLine;
+
+        const nueva = {
           id: uid('ses'),
           carpeta,
           sesion,
           pdfs: [],
           deleted: false,
           updatedAt: now,
+          baseUpdatedAt: 0,
+          dirty: true,
           lastUsedAt: now,
           pinned: false,
           folderPinned: isFolderPinned(carpeta)
-        });
+        };
         state.sesiones.push(nueva);
         state.collapsedFolders[carpeta] = false;
         saveState();
         seleccionarSesion(nueva.id, false);
+        scheduleAutoSync(4000);
         showToast(`Creada: ${carpeta} › ${sesion}`);
+
+        if (crearEnDrive) {
+          drivePost({ action: 'drive_create_folder', parentFolderId: state.driveFolderId, name: carpeta })
+            .then((r) => { if (r.ok && !r.existed) showToast(`📁 Subcarpeta "${carpeta}" creada también en Drive`); })
+            .catch(() => {});
+        }
       }
 
       document.getElementById('fs-modal').close();
@@ -1942,7 +3063,6 @@
         grouped.get(f).push(s);
       });
 
-      // Ordenar carpetas: primero fijadas, luego último uso descendente, luego alfabético
       const sortedFolders = [...grouped.keys()].sort((a, b) => {
         const listA = grouped.get(a);
         const listB = grouped.get(b);
@@ -1973,7 +3093,6 @@
         if (!filteredSessions.length) return;
         visibleCount++;
 
-        // Ordenar sesiones dentro de la carpeta: primero fijadas, luego último uso descendente, luego alfabético
         filteredSessions.sort((a, b) => {
           const pA = a.pinned ? 1 : 0;
           const pB = b.pinned ? 1 : 0;
@@ -1991,7 +3110,6 @@
           + (pinnedFolder ? ' folder-pinned' : '');
         card.dataset.folder = folderName;
 
-        // Drop zone para arrastrar sesiones a esta carpeta
         card.addEventListener('dragover', (e) => {
           if (!draggedSessionId) return;
           e.preventDefault();
@@ -2015,16 +3133,14 @@
 
         const left = document.createElement('div');
         left.className = 'folder-title';
-        const arrow = isCollapsed ? '▸' : '▾';
         const iconSpan = document.createElement('span');
-        iconSpan.textContent = `${arrow} 📁`;
+        iconSpan.textContent = `${isCollapsed ? '▸' : '▾'} 📁`;
         const fname = document.createElement('span');
         fname.className = 'folder-name-text';
         fname.textContent = folderName;
         fname.title = folderName;
         left.append(iconSpan, fname);
 
-        // Botones de carpeta: Fijar | Editar nombre | + Nueva sesión
         const actions = document.createElement('div');
         actions.className = 'folder-actions';
 
@@ -2032,10 +3148,7 @@
         pinFolderBtn.className = 'mini-icon-btn' + (pinnedFolder ? ' pinned' : '');
         pinFolderBtn.textContent = '📌';
         pinFolderBtn.title = pinnedFolder ? 'Desfijar carpeta' : 'Fijar carpeta arriba';
-        pinFolderBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          toggleFolderPin(folderName);
-        });
+        pinFolderBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleFolderPin(folderName); });
 
         const editFolderBtn = document.createElement('button');
         editFolderBtn.className = 'mini-icon-btn';
@@ -2107,10 +3220,7 @@
           pinSesBtn.className = 'mini-icon-btn' + (ses.pinned ? ' pinned' : '');
           pinSesBtn.textContent = '📌';
           pinSesBtn.title = ses.pinned ? 'Desfijar sesión' : 'Fijar sesión arriba';
-          pinSesBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            toggleSessionPin(ses.id);
-          });
+          pinSesBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleSessionPin(ses.id); });
 
           const editSesBtn = document.createElement('button');
           editSesBtn.className = 'mini-icon-btn';
@@ -2125,10 +3235,7 @@
           del.className = 'mini-icon-btn';
           del.textContent = '×';
           del.title = 'Eliminar sesión';
-          del.addEventListener('click', (e) => {
-            e.stopPropagation();
-            eliminarSesion(ses.id);
-          });
+          del.addEventListener('click', (e) => { e.stopPropagation(); eliminarSesion(ses.id); });
 
           right.append(count, pinSesBtn, editSesBtn, del);
           row.append(label, right);
@@ -2159,14 +3266,16 @@
       const target = state.sesiones.find((s) => s.id === sesId);
       if (!target || !confirm(`¿Eliminar la sesión "${target.carpeta} › ${target.sesion}"?\n(Las notas de sus PDFs NO se borran)`)) return;
       target.deleted = true;
-      target.updatedAt = Date.now();
+      marcarSesionModificada(target);
       saveState();
+      scheduleAutoSync(4000);
       if (state.activeSessionId === sesId) seleccionarSesion(getActiveSessions()[0].id, false);
       else renderFoldersTree();
     }
 
     async function liberarPdfEnMemoria() {
       renderToken++;
+      downloadToken++;
       if (observer) observer.disconnect();
       renderedPages.clear();
       pagesContainer.innerHTML = '';
@@ -2180,9 +3289,9 @@
       state.activeSessionId = sesId;
       const sesObj = state.sesiones.find((s) => s.id === sesId);
       if (sesObj && markUsed) {
-        const now = Date.now();
-        sesObj.lastUsedAt = now;
-        sesObj.updatedAt = now;
+        sesObj.lastUsedAt = serverNow();
+        marcarSesionModificada(sesObj);
+        scheduleAutoSync(5000);
       }
       await liberarPdfEnMemoria();
       const ses = getCurrentSession();
@@ -2201,27 +3310,35 @@
       const ses = getCurrentSession();
       if (!ses) return;
 
-      const cached = new Set((await listLibraryBlobs()).map((x) => x.name));
+      const cached = new Set((await listLibraryRecords()).map((x) => x.name));
+      const hasDrive = Boolean(state.driveFolderId && getAuth().mode !== 'local');
 
       ses.pdfs.forEach((docName) => {
-        const prog = getDocProgress(docName);
-        const isMissing = !cached.has(docName);
+        const pageNum = getSessionDocPage(ses.id, docName);
+        const inCache = cached.has(docName);
+        const inDrive = Boolean(state.driveFiles[docName] || hasDrive);
+
         const item = document.createElement('div');
-        item.className = 'tab-item' + (docName === state.activeDocName ? ' active' : '') + (isMissing ? ' missing' : '');
-        item.title = isMissing ? `${docName} (falta cargar archivo en este dispositivo)` : docName;
+        item.className = 'tab-item'
+          + (docName === state.activeDocName ? ' active' : '')
+          + (!inCache ? (inDrive ? ' cloud-only' : ' missing') : '');
+        item.title = inCache
+          ? `${docName} · Pág. ${pageNum} (en caché local)`
+          : (inDrive ? `${docName} · Pág. ${pageNum} (en Google Drive, clic para descargar bajo demanda)` : `${docName} (falta archivo local)`);
 
         const nameSpan = document.createElement('span');
         nameSpan.className = 'tab-name';
-        nameSpan.textContent = (isMissing ? '⚠ ' : '') + docName;
+        const prefix = inCache ? '' : (inDrive ? '☁ ' : '⚠ ');
+        nameSpan.textContent = prefix + docName;
 
         const pageSpan = document.createElement('span');
         pageSpan.className = 'tab-page';
-        pageSpan.textContent = 'p.' + (prog.pagina || 1);
+        pageSpan.textContent = 'p.' + pageNum;
 
         const closeBtn = document.createElement('button');
         closeBtn.className = 'tab-close';
         closeBtn.textContent = '×';
-        closeBtn.title = 'Quitar PDF de esta sesión (conserva sus notas)';
+        closeBtn.title = 'Quitar PDF de esta sesión (conserva notas y archivo en Drive)';
         closeBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           quitarPdfDeSesion(docName);
@@ -2235,24 +3352,25 @@
       const addBtn = document.createElement('button');
       addBtn.className = 'sm';
       addBtn.textContent = '+';
-      addBtn.title = 'Añadir PDF a esta sesión';
-      addBtn.addEventListener('click', () => document.getElementById('file-input').click());
+      addBtn.title = hasDrive ? 'Añadir PDF desde Google Drive' : 'Añadir PDF local';
+      addBtn.addEventListener('click', () => {
+        if (hasDrive) abrirExploradorDrive();
+        else document.getElementById('file-input').click();
+      });
       tabBar.appendChild(addBtn);
     }
 
-    async function agregarPdfASesion(name, blob = null, activar = true) {
-      if (blob) await saveBlobLocal(name, blob);
+    async function agregarPdfASesion(name, blob = null, activar = true, meta = {}) {
+      if (blob) await saveBlobLocal(name, blob, meta);
       const ses = getCurrentSession();
       if (!ses) return;
-      const now = Date.now();
-      if (!ses.pdfs.includes(name)) {
-        ses.pdfs.push(name);
-      }
-      ses.lastUsedAt = now;
-      ses.updatedAt = now;
+      if (!ses.pdfs.includes(name)) ses.pdfs.push(name);
+      ses.lastUsedAt = serverNow();
+      marcarSesionModificada(ses);
       saveState();
       renderFoldersTree();
       await renderTabBar();
+      scheduleAutoSync(4000);
       if (activar) await abrirDocActivo(name);
     }
 
@@ -2260,7 +3378,7 @@
       const ses = getCurrentSession();
       if (!ses) return;
       ses.pdfs = ses.pdfs.filter((n) => n !== docName);
-      ses.updatedAt = Date.now();
+      marcarSesionModificada(ses);
       if (state.activeDocName === docName) {
         await liberarPdfEnMemoria();
         state.activeDocName = ses.pdfs[0] || null;
@@ -2268,6 +3386,7 @@
       saveState();
       renderFoldersTree();
       await renderTabBar();
+      scheduleAutoSync(4000);
       if (state.activeDocName) await abrirDocActivo(state.activeDocName);
       else mostrarEstadoVacio();
       renderNotesPanel();
@@ -2276,6 +3395,7 @@
 
     function mostrarEstadoVacio() {
       emptyState.hidden = false;
+      downloadCard.hidden = true;
       missingCard.hidden = true;
       pagesContainer.hidden = true;
       pageInput.value = 1;
@@ -2286,48 +3406,71 @@
     }
 
     // =========================================================
-    // VISOR PDF (SCROLL CONTINUO + CARGA BAJO DEMANDA)
+    // VISOR PDF (CACHÉ LOCAL -> DESCARGA BAJO DEMANDA DESDE DRIVE)
     // =========================================================
     async function abrirDocActivo(docName, targetPage = null, flashNoteId = null) {
+      const ses = getCurrentSession();
+      const sesId = ses ? ses.id : '';
       state.activeDocName = docName;
       saveState();
       await renderTabBar();
       renderNotesPanel();
       renderBookmarksPanel();
 
-      const blob = await getBlobLocal(docName);
+      const savedSessionPage = getSessionDocPage(sesId, docName);
+      let blob = await getBlobLocal(docName);
+
+      // Si no está en caché local, intentar descarga bajo demanda desde Google Drive
+      if (!blob && state.driveFolderId && getAuth().mode !== 'local' && navigator.onLine) {
+        await liberarPdfEnMemoria();
+        const myDlToken = ++downloadToken;
+        try {
+          blob = await descargarPdfDesdeDrive(docName, myDlToken);
+          if (myDlToken !== downloadToken) return;
+          await renderTabBar();
+        } catch (err) {
+          if (myDlToken !== downloadToken) return;
+          downloadCard.hidden = true;
+          mostrarTarjetaFaltante(
+            docName,
+            savedSessionPage,
+            err.message === 'NOT_FOUND_IN_DRIVE'
+              ? `"${docName}" no se encontró dentro de tu carpeta madre de Google Drive. Puedes subirlo a Drive o abrirlo en local.`
+              : `No se pudo descargar desde Drive (${err.message}).`
+          );
+          return;
+        }
+      }
+
       if (!blob) {
         await liberarPdfEnMemoria();
-        emptyState.hidden = true;
-        pagesContainer.hidden = true;
-        missingCard.hidden = false;
-        missingTitle.textContent = `Falta el archivo "${docName}"`;
-        const prog = getDocProgress(docName);
-        pageInput.value = prog.pagina || 1;
-        pageTotal.textContent = '/ ?';
-        mPageInput.value = prog.pagina || 1;
-        mPageTotal.textContent = '/ ?';
-        updateBookmarkStars();
+        mostrarTarjetaFaltante(
+          docName,
+          savedSessionPage,
+          !navigator.onLine && state.driveFolderId
+            ? 'Estás sin conexión y este PDF aún no estaba descargado en caché local. Conéctate para descargarlo o ábrelo desde tu dispositivo.'
+            : 'Tus notas, marcadores y página de esta sesión están sincronizados, pero este PDF aún no está en el dispositivo.'
+        );
         return;
       }
 
-      if (activePdf && activePdf.name === docName) {
-        if (targetPage) irAPagina(targetPage, false, false, flashNoteId);
+      if (activePdf && activePdf.name === docName && activePdf.sessionId === sesId) {
+        if (targetPage) irAPagina(targetPage, true, false, flashNoteId);
         return;
       }
 
       await liberarPdfEnMemoria();
-      showToast(`Cargando ${docName}...`);
+      showToast(`Abriendo ${docName}...`);
 
       try {
         const buffer = await blob.arrayBuffer();
         const pdfDoc = await pdfjsLib.getDocument({ data: buffer }).promise;
         const firstPage = await pdfDoc.getPage(1);
         const vp = firstPage.getViewport({ scale: 1 });
-        const prog = getDocProgress(docName);
-        const startPage = clamp(Number(targetPage || prog.pagina || 1), 1, pdfDoc.numPages);
+        const startPage = clamp(Number(targetPage || savedSessionPage || 1), 1, pdfDoc.numPages);
 
         activePdf = {
+          sessionId: sesId,
           name: docName,
           pdfDoc,
           numPages: pdfDoc.numPages,
@@ -2338,6 +3481,7 @@
         };
 
         emptyState.hidden = true;
+        downloadCard.hidden = true;
         missingCard.hidden = true;
         pagesContainer.hidden = false;
         pageTotal.textContent = '/ ' + pdfDoc.numPages;
@@ -2350,6 +3494,21 @@
       } catch (err) {
         showToast('Error al leer PDF: ' + err.message);
       }
+    }
+
+    function mostrarTarjetaFaltante(docName, savedPage, descText) {
+      emptyState.hidden = true;
+      downloadCard.hidden = true;
+      pagesContainer.hidden = true;
+      missingCard.hidden = false;
+      missingTitle.textContent = `Falta "${docName}"`;
+      missingDesc.textContent = descText;
+      document.getElementById('retry-drive-btn').hidden = !(state.driveFolderId && getAuth().mode !== 'local');
+      pageInput.value = savedPage;
+      pageTotal.textContent = '/ ?';
+      mPageInput.value = savedPage;
+      mPageTotal.textContent = '/ ?';
+      updateBookmarkStars();
     }
 
     function calcularEscalaBase() {
@@ -2465,11 +3624,10 @@
       activePdf.currentPage = destino;
       actualizarContadoresPagina(destino);
 
-      if (guardar) {
-        const p = getDocProgress(activePdf.name);
-        p.pagina = destino;
-        p.updatedAt = Date.now();
+      if (guardar && activePdf.sessionId) {
+        marcarProgresoModificado(activePdf.sessionId, activePdf.name, destino);
         saveState();
+        scheduleAutoSync(5000);
       }
 
       const slot = pagesContainer.querySelector(`.page-slot[data-page="${destino}"]`);
@@ -2514,10 +3672,11 @@
       if (mejor !== activePdf.currentPage) {
         activePdf.currentPage = mejor;
         actualizarContadoresPagina(mejor);
-        const p = getDocProgress(activePdf.name);
-        p.pagina = mejor;
-        p.updatedAt = Date.now();
-        saveState();
+        if (activePdf.sessionId) {
+          marcarProgresoModificado(activePdf.sessionId, activePdf.name, mejor);
+          saveState();
+          scheduleAutoSync(5000);
+        }
         updateBookmarkStars();
       }
     }
@@ -2707,7 +3866,7 @@
         const n = editingNoteCtx.note;
         n.texto = texto;
         n.color = color;
-        n.updatedAt = Date.now();
+        marcarNotaModificada(n);
         saveState();
         refrescarCapaPagina(n.doc, n.pagina);
       } else {
@@ -2721,7 +3880,9 @@
           texto,
           rect: editingNoteCtx.rect || null,
           deleted: false,
-          updatedAt: Date.now()
+          updatedAt: serverNow(),
+          baseUpdatedAt: 0,
+          dirty: true
         };
         state.notas.push(nueva);
         saveState();
@@ -2730,6 +3891,7 @@
 
       document.getElementById('note-modal').close();
       renderNotesPanel();
+      scheduleAutoSync(4000);
       showToast('Guardado');
     });
 
@@ -2737,11 +3899,12 @@
       if (!editingNoteCtx || editingNoteCtx.mode !== 'edit') return;
       const n = editingNoteCtx.note;
       n.deleted = true;
-      n.updatedAt = Date.now();
+      marcarNotaModificada(n);
       saveState();
       refrescarCapaPagina(n.doc, n.pagina);
       document.getElementById('note-modal').close();
       renderNotesPanel();
+      scheduleAutoSync(4000);
       showToast('Eliminado');
     });
 
@@ -2817,35 +3980,38 @@
     }
 
     // =========================================================
-    // MARCADORES
+    // MARCADORES COMPARTIDOS
     // =========================================================
     function toggleBookmarkCurrentPage() {
       const docName = state.activeDocName;
       if (!docName) { showToast('Abre un PDF primero'); return; }
-      const page = activePdf ? activePdf.currentPage : (getDocProgress(docName).pagina || 1);
-      const prog = getDocProgress(docName);
-      const idx = prog.marcadores.findIndex((m) => m.page === page);
+      const ses = getCurrentSession();
+      const page = activePdf ? activePdf.currentPage : getSessionDocPage(ses ? ses.id : '', docName);
+      const bms = getDocBookmarks(docName).slice();
+      const idx = bms.findIndex((m) => m.page === page);
       if (idx >= 0) {
-        prog.marcadores.splice(idx, 1);
+        bms.splice(idx, 1);
         showToast(`Marcador quitado (Pág. ${page})`);
       } else {
         const label = (prompt(`Etiqueta opcional para el marcador de la pág. ${page}:`, `Página ${page}`) || `Página ${page}`).trim();
-        prog.marcadores.push({ page, label });
-        prog.marcadores.sort((a, b) => a.page - b.page);
+        bms.push({ page, label });
+        bms.sort((a, b) => a.page - b.page);
         showToast(`Marcador guardado (Pág. ${page})`);
       }
-      prog.updatedAt = Date.now();
+      marcarMarcadoresModificados(docName, bms);
       saveState();
       updateBookmarkStars();
       renderBookmarksPanel();
+      scheduleAutoSync(4000);
     }
 
     function updateBookmarkStars() {
       const docName = state.activeDocName;
       let marked = false;
       if (docName) {
-        const page = activePdf ? activePdf.currentPage : (getDocProgress(docName).pagina || 1);
-        marked = getDocProgress(docName).marcadores.some((m) => m.page === page);
+        const ses = getCurrentSession();
+        const page = activePdf ? activePdf.currentPage : getSessionDocPage(ses ? ses.id : '', docName);
+        marked = getDocBookmarks(docName).some((m) => m.page === page);
       }
       ['bm-top-btn', 'm-bm'].forEach((id) => {
         const b = document.getElementById(id);
@@ -2861,7 +4027,7 @@
         list.innerHTML = '<div class="empty-mini">Abre un PDF para gestionar sus marcadores.</div>';
         return;
       }
-      const bms = getDocProgress(state.activeDocName).marcadores || [];
+      const bms = getDocBookmarks(state.activeDocName);
       if (!bms.length) {
         list.innerHTML = '<div class="empty-mini">Sin marcadores en este PDF.</div>';
         return;
@@ -2875,12 +4041,12 @@
         del.textContent = '×';
         del.addEventListener('click', (e) => {
           e.stopPropagation();
-          const prog = getDocProgress(state.activeDocName);
-          prog.marcadores = prog.marcadores.filter((m) => m.page !== bm.page);
-          prog.updatedAt = Date.now();
+          const next = getDocBookmarks(state.activeDocName).filter((m) => m.page !== bm.page);
+          marcarMarcadoresModificados(state.activeDocName, next);
           saveState();
           updateBookmarkStars();
           renderBookmarksPanel();
+          scheduleAutoSync(4000);
         });
         row.appendChild(del);
         row.addEventListener('click', () => {
@@ -2892,106 +4058,294 @@
     }
 
     // =========================================================
-    // SINCRONIZACIÓN CON GOOGLE APPS SCRIPT
+    // MOTOR DE SINCRONIZACIÓN (DELTAS + CICLO DE VIDA)
     // =========================================================
-    async function sincronizar() {
+    function construirDeltaSync() {
+      const dirtySesiones = [];
+      const dirtyProgreso = {};
+      const dirtyMarcadores = {};
+      const dirtyNotas = [];
+      const dirtyDriveFiles = {};
+
+      const sentTimes = {
+        sesiones: new Map(),
+        progreso: new Map(),
+        marcadores: new Map(),
+        notas: new Map(),
+        driveFiles: new Map()
+      };
+
+      state.sesiones.forEach((s) => {
+        if (s.dirty) {
+          dirtySesiones.push({
+            id: s.id, carpeta: s.carpeta, sesion: s.sesion, pdfs: s.pdfs, deleted: s.deleted,
+            updatedAt: s.updatedAt, baseUpdatedAt: s.baseUpdatedAt || 0,
+            pinned: s.pinned, lastUsedAt: s.lastUsedAt, folderPinned: s.folderPinned
+          });
+          sentTimes.sesiones.set(s.id, s.updatedAt);
+        }
+      });
+
+      Object.entries(state.progresoSesion).forEach(([k, p]) => {
+        if (p && p.dirty) {
+          dirtyProgreso[k] = {
+            sesionId: p.sesionId, doc: p.doc, pagina: p.pagina,
+            updatedAt: p.updatedAt, baseUpdatedAt: p.baseUpdatedAt || 0
+          };
+          sentTimes.progreso.set(k, p.updatedAt);
+        }
+      });
+
+      Object.entries(state.marcadores).forEach(([doc, m]) => {
+        if (m && m.dirty) {
+          dirtyMarcadores[doc] = {
+            marcadores: m.marcadores, updatedAt: m.updatedAt, baseUpdatedAt: m.baseUpdatedAt || 0
+          };
+          sentTimes.marcadores.set(doc, m.updatedAt);
+        }
+      });
+
+      state.notas.forEach((n) => {
+        if (n.dirty) {
+          dirtyNotas.push({
+            id: n.id, doc: n.doc, pagina: n.pagina, tipo: n.tipo, color: n.color,
+            texto: n.texto, rect: n.rect, deleted: n.deleted,
+            updatedAt: n.updatedAt, baseUpdatedAt: n.baseUpdatedAt || 0
+          });
+          sentTimes.notas.set(n.id, n.updatedAt);
+        }
+      });
+
+      Object.entries(state.driveFiles || {}).forEach(([doc, d]) => {
+        if (d && d.dirty && d.fileId) {
+          dirtyDriveFiles[doc] = {
+            fileId: d.fileId, folderId: d.folderId, size: d.size,
+            updatedAt: d.updatedAt, baseUpdatedAt: d.baseUpdatedAt || 0
+          };
+          sentTimes.driveFiles.set(doc, d.updatedAt);
+        }
+      });
+
+      return { dirtySesiones, dirtyProgreso, dirtyMarcadores, dirtyNotas, dirtyDriveFiles, sentTimes };
+    }
+
+    async function sincronizar(opts = {}) {
+      const { silent = false, reason = 'manual', useKeepalive = false } = opts;
       const auth = getAuth();
       if (auth.mode === 'local') {
-        showToast('Estás en modo solo local. Cambia de perfil para conectar un servidor.');
+        if (!silent) showToast('Modo solo local activo.');
         return;
       }
       const url = resolverUrl(auth.code);
       if (!url || !auth.perfil || !auth.pin) {
-        showAuthOverlay({ serverCode: auth.code });
+        if (!silent) showAuthOverlay({ serverCode: '' });
         return;
       }
+
+      if (!navigator.onLine) {
+        lastSyncState = 'offline';
+        updateSyncUI('offline');
+        if (!silent) showToast('Sin conexión. Tus cambios se sincronizarán al volver la red.');
+        return;
+      }
+
+      if (isSyncing) {
+        syncQueued = true;
+        return;
+      }
+
+      isSyncing = true;
+      lastSyncAttemptAt = Date.now();
+      clearTimeout(autoSyncTimer);
+      updateSyncUI('syncing');
 
       const btn = document.getElementById('sync-btn');
       const mBtn = document.getElementById('m-sync');
       btn.disabled = true;
       mBtn.disabled = true;
-      btn.textContent = 'Sincronizando...';
+      if (!silent) btn.textContent = 'Sincronizando...';
 
       try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
+        const { dirtySesiones, dirtyProgreso, dirtyMarcadores, dirtyNotas, dirtyDriveFiles, sentTimes } = construirDeltaSync();
+        const hayDeltas =
+          dirtySesiones.length > 0 ||
+          Object.keys(dirtyProgreso).length > 0 ||
+          Object.keys(dirtyMarcadores).length > 0 ||
+          dirtyNotas.length > 0 ||
+          Object.keys(dirtyDriveFiles).length > 0;
+
+        if (useKeepalive && !hayDeltas) {
+          lastSyncState = 'ok';
+          return;
+        }
+
+        const clientRev = (state.syncMeta && Number(state.syncMeta.lastServerRev)) || 0;
+        let data;
+
+        if (!hayDeltas) {
+          const res = await fetchConTimeout(
+            `${url}?perfil=${encodeURIComponent(auth.perfil)}&pin=${encodeURIComponent(auth.pin)}&sinceRev=${clientRev}`,
+            {},
+            12000
+          );
+          data = await res.json();
+        } else {
+          const payload = JSON.stringify({
             action: 'sync',
             perfil: auth.perfil,
             pin: auth.pin,
-            sesiones: state.sesiones,
-            progreso: state.progreso,
-            notas: state.notas
-          })
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'Error de autenticación');
-
-        if (!data.apiVersion || data.apiVersion < 4 || !Array.isArray(data.sesiones)) {
-          throw new Error('Tu URL de Apps Script sigue en una versión antigua. Actualiza el código y publica una Nueva versión.');
-        }
-
-        state.sesiones = data.sesiones.map(normalizarSesion);
-        state.progreso = data.progreso || {};
-        state.notas = data.notas || [];
-
-        const vivas = getActiveSessions();
-        if (vivas.length && !vivas.some((s) => s.id === state.activeSessionId)) {
-          state.activeSessionId = vivas[0].id;
-        }
-        saveState();
-
-        renderFoldersTree();
-        await renderTabBar();
-        renderNotesPanel();
-        renderBookmarksPanel();
-
-        const curSes = getCurrentSession();
-        if (!state.activeDocName && curSes && curSes.pdfs.length > 0) {
-          await abrirDocActivo(curSes.pdfs[0]);
-        } else if (activePdf) {
-          const remotePage = getDocProgress(activePdf.name).pagina || 1;
-          if (remotePage !== activePdf.currentPage) irAPagina(remotePage, false, true);
-          renderedPages.forEach((slot, pNum) => {
-            const layer = slot.querySelector('.hl-layer');
-            if (layer) renderHighlightsInLayer(layer, activePdf.name, pNum);
+            clientRev,
+            sesiones: dirtySesiones,
+            progresoSesion: dirtyProgreso,
+            marcadores: dirtyMarcadores,
+            notas: dirtyNotas,
+            driveFiles: dirtyDriveFiles
           });
-          updateBookmarkStars();
+
+          const canKeepalive = useKeepalive && payload.length < 56000;
+          const res = await fetchConTimeout(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: payload,
+            keepalive: canKeepalive
+          }, canKeepalive ? 9000 : 14000);
+          data = await res.json();
         }
 
-        if (data.apiVersion < 5) {
-          showToast(`☁ Sincronizado (${auth.perfil}) — actualiza Apps Script a v5 para guardar fijados.`);
-        } else {
-          showToast(`☁ Sincronizado (${auth.perfil} · ${vivas.length} sesiones)`);
+        if (!data || !data.ok) throw new Error((data && data.error) || 'Error al sincronizar');
+        if (!data.apiVersion || data.apiVersion < 7) {
+          throw new Error('Actualiza Apps Script a v7 (Nueva versión en Gestionar implementaciones).');
+        }
+
+        const prevPage = activePdf ? activePdf.currentPage : null;
+        aplicarSnapshotServidor(data, hayDeltas ? sentTimes : null);
+        lastSyncState = 'ok';
+
+        if (!data.upToDate) {
+          renderFoldersTree();
+          await renderTabBar();
+          renderNotesPanel();
+          renderBookmarksPanel();
+
+          const curSes = getCurrentSession();
+          if (!state.activeDocName && curSes && curSes.pdfs.length > 0) {
+            await abrirDocActivo(curSes.pdfs[0]);
+          } else if (activePdf && curSes) {
+            const remotePage = getSessionDocPage(curSes.id, activePdf.name);
+            if (remotePage !== activePdf.currentPage) {
+              irAPagina(remotePage, false, true);
+              if (silent && prevPage !== null) showToast(`☁ Actualizado desde la nube → Pág. ${remotePage}`);
+            }
+            renderedPages.forEach((slot, pNum) => {
+              const layer = slot.querySelector('.hl-layer');
+              if (layer) renderHighlightsInLayer(layer, activePdf.name, pNum);
+            });
+            updateBookmarkStars();
+          }
+        }
+
+        if (!silent) {
+          showToast(data.upToDate
+            ? `☁ Ya estabas al día (${formatHora(state.syncMeta.lastSyncedAt)})`
+            : `☁ Sincronizado (${formatHora(state.syncMeta.lastSyncedAt)})`);
         }
       } catch (err) {
-        showToast('⚠ ' + err.message);
+        lastSyncState = navigator.onLine ? 'error' : 'offline';
+        if (!silent) {
+          showToast(err.name === 'AbortError'
+            ? '⚠ Conexión lenta: se reintentará automáticamente'
+            : '⚠ ' + err.message);
+        }
       } finally {
+        isSyncing = false;
         btn.disabled = false;
         mBtn.disabled = false;
         btn.textContent = '☁ Sincronizar';
+        updateSyncUI();
+
+        if (syncQueued) {
+          syncQueued = false;
+          setTimeout(() => sincronizar({ silent: true, reason: 'queued' }), 400);
+        }
       }
     }
 
+    function sincronizarAlOcultar(reason) {
+      if (!hasActiveAuth() || getAuth().mode === 'local') return;
+      if (!navigator.onLine || !hasDirtyChanges()) return;
+      sincronizar({ silent: true, reason, useKeepalive: true });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!hasActiveAuth() || getAuth().mode === 'local') return;
+      if (document.visibilityState === 'hidden') {
+        sincronizarAlOcultar('background');
+      } else if (document.visibilityState === 'visible') {
+        clearTimeout(resumeSyncTimer);
+        resumeSyncTimer = setTimeout(() => {
+          if (Date.now() - lastSyncAttemptAt > 2500 || hasDirtyChanges()) {
+            sincronizar({ silent: true, reason: 'resume' });
+          }
+        }, 350);
+      }
+    });
+
+    window.addEventListener('pagehide', () => sincronizarAlOcultar('pagehide'));
+    window.addEventListener('online', () => {
+      updateSyncUI();
+      if (hasActiveAuth() && getAuth().mode !== 'local') sincronizar({ silent: true, reason: 'online' });
+    });
+    window.addEventListener('offline', () => { lastSyncState = 'offline'; updateSyncUI('offline'); });
+
     // =========================================================
-    // BIBLIOTECA LOCAL Y GESTIÓN DE CUENTA
+    // BIBLIOTECA / CACHÉ LOCAL Y CUENTA
     // =========================================================
+    async function pintarBarraCache(labelId, barId) {
+      const items = await listLibraryRecords();
+      const usedBytes = items.reduce((acc, it) => acc + (it.size || 0), 0);
+      const limitMB = getCacheLimitMB();
+      const usedStr = formatMB(usedBytes);
+      const pct = limitMB > 0 ? Math.min(100, Math.round((usedBytes / (limitMB * 1024 * 1024)) * 100)) : 0;
+
+      const lbl = document.getElementById(labelId);
+      if (lbl) {
+        lbl.textContent = isGuest()
+          ? `RAM temporal (invitado): ${usedStr}`
+          : (limitMB > 0 ? `${usedStr} / ${limitMB} MB (${items.length} PDFs)` : `${usedStr} (${items.length} PDFs · sin límite)`);
+      }
+      const bar = document.getElementById(barId);
+      if (bar) bar.style.width = (limitMB > 0 ? pct : (usedBytes > 0 ? 15 : 0)) + '%';
+    }
+
     async function abrirBiblioteca() {
       const list = document.getElementById('lib-list');
-      list.innerHTML = '<div class="empty-mini">Cargando biblioteca...</div>';
+      list.innerHTML = '<div class="empty-mini">Cargando caché local...</div>';
       document.getElementById('lib-modal').showModal();
-      const items = await listLibraryBlobs();
+      await pintarBarraCache('lib-cache-label', 'lib-cache-bar');
+      const items = await listLibraryRecords();
       list.innerHTML = '';
+
       if (!items.length) {
-        list.innerHTML = '<div class="empty-mini">Aún no hay PDFs guardados en este dispositivo.</div>';
+        list.innerHTML = '<div class="empty-mini">No hay PDFs guardados en caché local todavía.</div>';
         return;
       }
+
+      const canUpload = Boolean(state.driveFolderId && getAuth().mode !== 'local');
+
       items.forEach((it) => {
+        const inDrive = Boolean(state.driveFiles[it.name]) || it.source === 'drive';
         const row = document.createElement('div');
         row.className = 'lib-item';
-        const mb = (it.size / (1024 * 1024)).toFixed(1);
-        row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHtml(it.name)}">📄 ${escapeHtml(it.name)} <small style="color:var(--muted);">(${mb} MB)</small></span>`;
+        row.innerHTML = `
+          <div class="lib-item-main">
+            <span class="lib-item-title" title="${escapeHtml(it.name)}">📄 ${escapeHtml(it.name)}</span>
+            <span class="lib-item-sub">
+              <span>${formatMB(it.size)}</span>
+              <span class="tag-pill ${inDrive ? 'drive' : ''}">${inDrive ? '☁ En Drive' : '💾 Solo local'}</span>
+              ${it.pinnedOffline ? '<span class="tag-pill cached">📌 Fijo offline</span>' : ''}
+            </span>
+          </div>
+        `;
 
         const btns = document.createElement('div');
         btns.style.display = 'flex';
@@ -2999,58 +4353,119 @@
 
         const add = document.createElement('button');
         add.className = 'sm primary';
-        add.textContent = 'Añadir';
+        add.textContent = 'Abrir';
         add.addEventListener('click', async () => {
           document.getElementById('lib-modal').close();
           await agregarPdfASesion(it.name, null, true);
         });
 
+        const pinBtn = document.createElement('button');
+        pinBtn.className = 'sm' + (it.pinnedOffline ? ' active-tool' : '');
+        pinBtn.textContent = '📌';
+        pinBtn.title = 'Fijar offline (evita que la limpieza automática borre este PDF)';
+        pinBtn.addEventListener('click', async () => {
+          await togglePinOffline(it.name);
+          abrirBiblioteca();
+        });
+
+        btns.append(add, pinBtn);
+
+        if (canUpload && !inDrive) {
+          const upBtn = document.createElement('button');
+          upBtn.className = 'sm';
+          upBtn.textContent = '⬆ Drive';
+          upBtn.title = 'Subir este PDF a tu carpeta madre de Google Drive';
+          upBtn.addEventListener('click', async () => {
+            const blob = await getBlobLocal(it.name);
+            if (!blob) return;
+            upBtn.disabled = true;
+            upBtn.textContent = '...';
+            try {
+              const curSes = getCurrentSession();
+              const subName = curSes ? curSes.carpeta : '';
+              const fileObj = new File([blob], it.name, { type: 'application/pdf' });
+              const uploaded = await subirArchivoADrive(fileObj, state.driveFolderId, subName, (pct, txt) => {
+                showToast(`${txt} (${pct}%)`);
+              });
+              registrarDriveFile(it.name, uploaded);
+              await saveBlobLocal(it.name, blob, { source: 'drive', fileId: uploaded.id });
+              saveState();
+              scheduleAutoSync(2000);
+              showToast(`☁ "${it.name}" subido a Drive`);
+              abrirBiblioteca();
+            } catch (err) {
+              showToast('⚠ Error al subir: ' + err.message);
+              upBtn.disabled = false;
+              upBtn.textContent = '⬆ Drive';
+            }
+          });
+          btns.appendChild(upBtn);
+        }
+
         const del = document.createElement('button');
         del.className = 'sm danger';
         del.textContent = '🗑';
-        del.title = 'Borrar copia local (conserva tus notas)';
+        del.title = 'Borrar copia local (no borra notas ni el archivo en Drive)';
         del.addEventListener('click', async () => {
-          if (!confirm(`¿Borrar "${it.name}" de este dispositivo?\nTus notas y progreso en la nube se conservan.`)) return;
+          if (!confirm(`¿Borrar la copia local de "${it.name}"?\nTus notas y progreso se conservan${inDrive ? ' y el PDF sigue en Google Drive' : ''}.`)) return;
           await deleteBlobLocal(it.name);
           abrirBiblioteca();
           renderTabBar();
         });
 
-        btns.append(add, del);
+        btns.appendChild(del);
         row.appendChild(btns);
         list.appendChild(row);
       });
     }
 
-    function abrirCuenta() {
+    async function abrirCuenta() {
       const a = getAuth();
       document.getElementById('acc-profile').textContent = (a.perfil || '—') + (a.guest ? ' (Invitado)' : '');
-      document.getElementById('acc-server').textContent = a.mode === 'local'
-        ? 'Solo local (sin nube)'
-        : (a.code.length > 32 ? a.code.slice(0, 32) + '...' : (a.code || '—'));
+      document.getElementById('acc-mode').textContent = a.mode === 'local' ? 'Solo local (sin nube)' : 'Sincronización en la nube';
+      const ts = state.syncMeta && state.syncMeta.lastSyncedAt;
+      const rev = state.syncMeta && state.syncMeta.lastServerRev;
+      document.getElementById('acc-last-sync').textContent = ts ? `${formatHora(ts)} (rev. #${rev || 0})` : 'Nunca';
+      document.getElementById('acc-pending').textContent = String(contarCambiosPendientes());
       document.getElementById('acc-new-profile-btn').hidden = a.mode === 'local';
       document.getElementById('acc-sync-btn').hidden = a.mode === 'local';
+      document.getElementById('acc-drive-section').hidden = a.mode === 'local';
+
+      const statusEl = document.getElementById('acc-drive-status');
+      const unlinkBtn = document.getElementById('acc-drive-unlink');
+      if (state.driveFolderId) {
+        statusEl.textContent = state.driveFolderName ? `✓ ${state.driveFolderName}` : '✓ Vinculada';
+        statusEl.style.color = '#86efac';
+        unlinkBtn.hidden = false;
+      } else {
+        statusEl.textContent = 'Sin vincular';
+        statusEl.style.color = 'var(--muted)';
+        unlinkBtn.hidden = true;
+      }
+      document.getElementById('acc-drive-input').value = '';
+      document.getElementById('acc-cache-limit').value = String(getCacheLimitMB());
+      await pintarBarraCache('acc-cache-usage', 'acc-cache-bar');
       document.getElementById('account-modal').showModal();
     }
 
+    // Eventos de Cuenta y Drive
     document.getElementById('acc-close').addEventListener('click', () => document.getElementById('account-modal').close());
     document.getElementById('acc-sync-btn').addEventListener('click', () => {
       document.getElementById('account-modal').close();
-      sincronizar();
+      sincronizar({ silent: false, reason: 'manual' });
     });
     document.getElementById('acc-new-profile-btn').addEventListener('click', () => {
       const a = getAuth();
       document.getElementById('account-modal').close();
-      showAuthOverlay({
-        serverCode: a.code,
-        startTab: 'create',
-        prefillAdmin: { perfil: a.perfil, pin: a.pin }
-      });
+      showAuthOverlay({ serverCode: a.code, startTab: 'create', prefillAdmin: { perfil: a.perfil, pin: a.pin } });
     });
     document.getElementById('acc-switch-btn').addEventListener('click', async () => {
       document.getElementById('account-modal').close();
+      if (hasDirtyChanges() && navigator.onLine && getAuth().mode !== 'local') {
+        await sincronizar({ silent: true, reason: 'logout' });
+      }
       await liberarPdfEnMemoria();
-      cerrarSesionLocal(true);
+      cerrarSesionLocal();
     });
     document.getElementById('acc-wipe-btn').addEventListener('click', async () => {
       if (!confirm('¿Borrar contraseñas, sesiones y PDFs guardados en este navegador?')) return;
@@ -3063,13 +4478,150 @@
       showToast('Navegador limpiado por completo');
     });
 
+    document.getElementById('acc-drive-save').addEventListener('click', async () => {
+      const val = document.getElementById('acc-drive-input').value.trim();
+      if (!val) { showToast('Pega el enlace o ID de tu carpeta madre de Google Drive'); return; }
+      const btn = document.getElementById('acc-drive-save');
+      btn.disabled = true;
+      btn.textContent = '...';
+      try {
+        const res = await vincularCarpetaMadre(val);
+        driveView.folderId = res.driveFolderId;
+        showToast(`☁ Carpeta vinculada: "${res.driveFolderName}"`);
+        await abrirCuenta();
+        await renderTabBar();
+      } catch (err) {
+        showToast('⚠ ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Vincular';
+      }
+    });
+
+    document.getElementById('acc-drive-unlink').addEventListener('click', async () => {
+      if (!confirm('¿Desvincular la carpeta madre de Google Drive de este perfil?')) return;
+      try {
+        await vincularCarpetaMadre('');
+        driveView.folderId = '';
+        showToast('Carpeta de Drive desvinculada');
+        await abrirCuenta();
+        await renderTabBar();
+      } catch (err) {
+        showToast('⚠ ' + err.message);
+      }
+    });
+
+    document.getElementById('acc-cache-limit').addEventListener('change', async (e) => {
+      setCacheLimitMB(Number(e.target.value));
+      await enforceCacheLimit(activePdf ? activePdf.name : '');
+      await pintarBarraCache('acc-cache-usage', 'acc-cache-bar');
+      showToast('Límite de caché actualizado');
+    });
+
+    document.getElementById('acc-cache-clear-drive').addEventListener('click', async () => {
+      await clearDriveCacheOnly();
+      await pintarBarraCache('acc-cache-usage', 'acc-cache-bar');
+    });
+    document.getElementById('lib-clear-drive-btn').addEventListener('click', async () => {
+      await clearDriveCacheOnly();
+      await abrirBiblioteca();
+    });
+
+    // Eventos del modal Explorador de Drive
+    document.getElementById('drive-close').addEventListener('click', () => document.getElementById('drive-modal').close());
+    document.getElementById('drive-quick-save').addEventListener('click', async () => {
+      const val = document.getElementById('drive-quick-link').value.trim();
+      if (!val) { showToast('Pega el enlace o ID de tu carpeta madre'); return; }
+      const btn = document.getElementById('drive-quick-save');
+      btn.disabled = true;
+      btn.textContent = 'Vinculando...';
+      try {
+        const res = await vincularCarpetaMadre(val);
+        showToast(`☁ Carpeta "${res.driveFolderName}" vinculada`);
+        await abrirExploradorDrive(res.driveFolderId);
+        await renderTabBar();
+      } catch (err) {
+        showToast('⚠ ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Vincular';
+      }
+    });
+
+    document.getElementById('drive-change-mother-btn').addEventListener('click', () => {
+      document.getElementById('drive-modal').close();
+      abrirCuenta();
+    });
+
+    document.getElementById('drive-refresh-btn').addEventListener('click', () => cargarCarpetaDrive(driveView.folderId));
+    document.getElementById('drive-filter-input').addEventListener('input', renderDriveList);
+
+    document.getElementById('drive-new-sub-btn').addEventListener('click', async () => {
+      const name = (prompt('Nombre de la nueva subcarpeta en Google Drive:') || '').trim();
+      if (!name) return;
+      try {
+        const res = await drivePost({
+          action: 'drive_create_folder',
+          parentFolderId: driveView.folderId || state.driveFolderId,
+          name
+        });
+        showToast(res.existed ? `La carpeta "${name}" ya existía` : `📁 Subcarpeta "${name}" creada en Drive`);
+        await cargarCarpetaDrive(driveView.folderId || state.driveFolderId);
+      } catch (err) {
+        showToast('⚠ ' + err.message);
+      }
+    });
+
+    document.getElementById('drive-upload-input').addEventListener('change', async (e) => {
+      const files = [...e.target.files];
+      e.target.value = '';
+      if (!files.length) return;
+
+      const statusBox = document.getElementById('drive-upload-status');
+      const statusText = document.getElementById('drive-upload-text');
+      const statusPct = document.getElementById('drive-upload-pct');
+      const statusBar = document.getElementById('drive-upload-bar');
+      const autoAdd = document.getElementById('drive-auto-add').checked;
+
+      statusBox.classList.add('show');
+      let lastUploadedName = null;
+
+      try {
+        for (const f of files) {
+          const uploaded = await subirArchivoADrive(f, driveView.folderId || state.driveFolderId, '', (pct, txt) => {
+            statusText.textContent = txt;
+            statusPct.textContent = pct + '%';
+            statusBar.style.width = pct + '%';
+          });
+          registrarDriveFile(f.name, uploaded);
+          await saveBlobLocal(f.name, f, { source: 'drive', fileId: uploaded.id });
+          lastUploadedName = f.name;
+          if (autoAdd) {
+            await agregarPdfASesion(f.name, null, false);
+          }
+        }
+        saveState();
+        scheduleAutoSync(2000);
+        await cargarCarpetaDrive(driveView.folderId || state.driveFolderId);
+        showToast(files.length === 1 ? `☁ "${files[0].name}" subido a Drive` : `☁ ${files.length} PDFs subidos a Drive`);
+        if (autoAdd && lastUploadedName) {
+          document.getElementById('drive-modal').close();
+          await abrirDocActivo(lastUploadedName);
+        }
+      } catch (err) {
+        showToast('⚠ Error al subir: ' + err.message);
+      } finally {
+        statusBox.classList.remove('show');
+      }
+    });
+
     // =========================================================
-    // EVENTOS DE CONTROLES
+    // EVENTOS DE CONTROLES GENERALES
     // =========================================================
     async function handleFileSelection(files) {
       const arr = [...files];
       for (let i = 0; i < arr.length; i++) {
-        await agregarPdfASesion(arr[i].name, arr[i], i === arr.length - 1);
+        await agregarPdfASesion(arr[i].name, arr[i], i === arr.length - 1, { source: 'local' });
       }
     }
 
@@ -3083,9 +4635,29 @@
       const f = e.target.files[0];
       e.target.value = '';
       if (!f || !state.activeDocName) return;
-      await saveBlobLocal(state.activeDocName, f);
+      await saveBlobLocal(state.activeDocName, f, { source: 'local' });
       await renderTabBar();
       await abrirDocActivo(state.activeDocName);
+    });
+    document.getElementById('retry-drive-btn').addEventListener('click', () => {
+      if (state.activeDocName) abrirDocActivo(state.activeDocName);
+    });
+    document.getElementById('dl-cancel-btn').addEventListener('click', () => {
+      downloadToken++;
+      downloadCard.hidden = true;
+      if (state.activeDocName) {
+        const ses = getCurrentSession();
+        mostrarTarjetaFaltante(state.activeDocName, getSessionDocPage(ses ? ses.id : '', state.activeDocName), 'Descarga cancelada.');
+      }
+    });
+
+    document.getElementById('open-drive-btn').addEventListener('click', () => abrirExploradorDrive());
+    document.getElementById('rail-drive-btn').addEventListener('click', () => abrirExploradorDrive());
+    document.getElementById('empty-drive-btn').addEventListener('click', () => abrirExploradorDrive());
+    document.getElementById('empty-local-btn').addEventListener('click', () => document.getElementById('file-input').click());
+    document.getElementById('lib-open-drive-btn').addEventListener('click', () => {
+      document.getElementById('lib-modal').close();
+      abrirExploradorDrive();
     });
 
     document.getElementById('folders-search').addEventListener('input', renderFoldersTree);
@@ -3102,7 +4674,7 @@
     document.getElementById('new-folder-btn').addEventListener('click', () => abrirModalCarpetaSesion({ mode: 'new-session', defaultFolder: '' }));
     document.getElementById('new-session-btn').addEventListener('click', () => {
       const cur = getCurrentSession();
-      abrirModalCarpetaSesion({ mode: 'new-session', defaultFolder: cur ? cur.carpeta : 'TFG' });
+      abrirModalCarpetaSesion({ mode: 'new-session', defaultFolder: cur ? cur.carpeta : 'General' });
     });
     document.getElementById('open-lib-btn').addEventListener('click', abrirBiblioteca);
     document.getElementById('lib-close').addEventListener('click', () => document.getElementById('lib-modal').close());
@@ -3110,9 +4682,9 @@
     document.getElementById('profile-btn').addEventListener('click', abrirCuenta);
     document.getElementById('rail-cfg-btn').addEventListener('click', abrirCuenta);
     document.getElementById('rail-add-btn').addEventListener('click', () => document.getElementById('file-input').click());
-    document.getElementById('rail-sync-btn').addEventListener('click', sincronizar);
-    document.getElementById('sync-btn').addEventListener('click', sincronizar);
-    document.getElementById('m-sync').addEventListener('click', sincronizar);
+    ['rail-sync-btn', 'sync-btn', 'm-sync', 'sync-pill-sb', 'sync-pill-top'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', () => sincronizar({ silent: false, reason: 'manual' }));
+    });
 
     document.getElementById('hl-toggle-btn').addEventListener('click', () => setHlMode(!hlMode));
     document.getElementById('hl-top-btn').addEventListener('click', () => setHlMode(!hlMode));
@@ -3122,7 +4694,8 @@
 
     document.getElementById('add-note-btn').addEventListener('click', () => {
       if (!state.activeDocName) { showToast('Abre un PDF primero'); return; }
-      const p = activePdf ? activePdf.currentPage : (getDocProgress(state.activeDocName).pagina || 1);
+      const ses = getCurrentSession();
+      const p = activePdf ? activePdf.currentPage : getSessionDocPage(ses ? ses.id : '', state.activeDocName);
       abrirModalNota({ mode: 'new', tipo: 'nota', doc: state.activeDocName, pagina: p, color: selectedColor });
     });
 
@@ -3217,9 +4790,8 @@
     // =========================================================
     // ARRANQUE PRINCIPAL
     // =========================================================
-    async function inicializarPerfil(autoCheckAuth = true) {
-      if (autoCheckAuth && !hasActiveAuth()) {
-        // Si venia de v4 (tiene sync_code + sync_perfil + sync_pin pero sin sync_mode), migramos solo
+    async function inicializarPerfil(triggerAutoSync = true) {
+      if (!hasActiveAuth()) {
         const oldCode = localStorage.getItem('sync_code');
         const oldPerfil = localStorage.getItem('sync_perfil');
         const oldPin = localStorage.getItem('sync_pin');
@@ -3227,7 +4799,7 @@
           localStorage.setItem('sync_mode', 'cloud');
         } else {
           renderColorPickers();
-          showAuthOverlay({ serverCode: oldCode || '' });
+          showAuthOverlay({ serverCode: '' });
           return;
         }
       }
@@ -3241,9 +4813,14 @@
       await renderTabBar();
       renderNotesPanel();
       renderBookmarksPanel();
+      updateSyncUI();
 
       if (state.activeDocName) await abrirDocActivo(state.activeDocName);
       else mostrarEstadoVacio();
+
+      if (triggerAutoSync && auth.mode !== 'local') {
+        sincronizar({ silent: true, reason: 'startup' });
+      }
     }
 
     inicializarPerfil(true);
